@@ -1,0 +1,126 @@
+<!-- templates/emails/task_assignment.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Assignment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .email-header {
+            text-align: center;
+            padding: 20px;
+            background-color: #18473f;
+            color: #ffffff;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        .email-header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .email-body {
+            padding: 20px;
+        }
+        .email-body p {
+            font-size: 16px;
+            color: #333333;
+            margin: 10px 0;
+        }
+        .task-details {
+            width: 100%;
+            background-color: #f9f9f9;
+            border: 1px solid #dddddd;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 20px 0;
+        }
+        .task-details td {
+            padding: 8px;
+            font-size: 14px;
+        }
+        .task-details td:first-child {
+            color: #555555;
+            font-weight: bold;
+            width: 30%;
+        }
+        .task-details td:last-child {
+            color: #333333;
+        }
+        .email-footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #f4f4f4;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            font-size: 14px;
+            color: #777777;
+        }
+        .email-footer p {
+            margin: 5px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 10px 0;
+            background-color: #1abc9c;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <!-- Header -->
+        <div class="email-header">
+            <h1>Task Assignment Notification</h1>
+        </div>
+
+        <!-- Body -->
+        <div class="email-body">
+            <p>Hello <strong>{{ assigned_user.username }}</strong>,</p>
+            <p>You have been assigned the following task:</p>
+
+            <!-- Task Details Table -->
+            <table class="task-details">
+                <tr>
+                    <td>Task Title:</td>
+                    <td>{{ task.title }}</td>
+                </tr>
+                <tr>
+                    <td>Description:</td>
+                    <td>{{ task.description }}</td>
+                </tr>
+                <tr>
+                    <td>Due Date:</td>
+                    <td>{{ task.due_date }}</td>
+                </tr>
+            </table>
+
+            <p>Please take appropriate action to complete the task.</p>
+        </div>
+
+        <!-- Footer -->
+        <div class="email-footer">
+            <p>Thank you,</p>
+            <p>Your Task Management System</p>
+        </div>
+    </div>
+</body>
+</html>

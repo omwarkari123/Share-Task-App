@@ -1,0 +1,1373 @@
+<!-- completed_tasks_feed.html -->
+{% extends 'task/base.html' %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Completed Tasks Feed</title>
+    <style>
+       /* Reset default margin and padding */
+body, h1, h2, p, ul, li {
+    margin: 0;
+    padding: 0;
+}
+
+/* General Styles */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #fff;
+}
+
+.feed-main-content {
+    display: flex;
+    height: 96vh;
+    overflow-y: auto;
+    margin-top: 0px;
+    overflow-x: hidden;
+}
+
+.feed-main-content-container {
+    flex: 1;
+    margin-right:286px ;
+    
+}
+
+h1 {
+    text-align: center;
+    color: #262626;
+    font-size: 24px;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+h1::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 3px;
+    background-color: #1abc9c;
+    margin: 10px auto 0;
+    border-radius: 2px;
+}
+
+/* Sidebar Styles */
+.users {
+    position: fixed;
+    right: 0;
+    top:10;
+    width: 300px; /* Fixed width for the sidebar */
+    padding: 20px;
+    height:100vh;
+    background-color: white;
+    border-left: 1px solid #e1e1e1;
+    overflow-y: auto; /* Allow scrolling if content overflows */
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.05);
+}
+
+.users h2 {
+    font-size: 18px;
+    color: #262626;
+    margin-bottom: 20px;
+    font-weight: 600;
+    text-align: center;
+    position: relative;
+}
+
+.users h2::after {
+    content: '';
+    display: block;
+    width: 50px;
+    height: 3px;
+    background-color: #1abc9c;
+    margin: 10px auto 0;
+    border-radius: 2px;
+}
+
+.user-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.user-list li {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 12px;
+    border-radius: 10px;
+    background-color: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.user-list li:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.user-list li img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 12px;
+    object-fit: cover;
+    border: 2px solid #e1e1e1;
+    transition: transform 0.3s ease;
+}
+
+.user-list li:hover img {
+    transform: scale(1.1);
+}
+
+.user-list li .user-info {
+    flex: 1;
+}
+
+.user-list li .user-info span {
+    display: block;
+    font-size: 14px;
+    color: #262626;
+}
+
+.user-list li .user-info .username {
+    font-weight: 600;
+    color: #1abc9c;
+}
+
+.user-list li .user-info .follower-count {
+    font-size: 12px;
+    color: #888;
+}
+/* User Link Styles */
+.user-link {
+    text-decoration: none;
+    color: inherit;
+
+}
+
+.user-link:hover {
+    text-decoration: none;
+}
+
+.user-link img {
+    margin-right: 12px;
+}
+
+.user-link .username {
+    color: #1abc9c;
+    font-weight: 600;
+}
+
+.user-link .follower-count {
+    color: #888;
+    font-size: 12px;
+}
+
+/* Follow Button Styles */
+.follow-form {
+    margin-left: auto;
+}
+
+.follow-button {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+
+.follow-button.follow {
+    background-color: #1abc9c;
+    color: white;
+}
+
+.follow-button.unfollow {
+    background-color: #e74c3c;
+    color: white;
+}
+
+.follow-button:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+}
+
+/* Filter Buttons */
+/* Filter Buttons Container */
+.filters {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 16px;
+    padding-top: 32px;
+    overflow-y: auto;
+    background-color: rgb(142 189 189 / 16%);
+    border-bottom:1px solid rgba(255, 255, 255, 0.778) ;
+    margin-top: -10px;
+    
+}
+
+/* Base Button Style */
+.filter-button {
+    padding: 8px 16px;
+    background: rgba(235, 235, 235, 0.7); /* Gradient background */
+    color: rgb(59, 73, 72);
+    text-decoration: none;
+    border-radius: 6px; /* Rounded corners */
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase; /* Uppercase text */
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden; /* Ensure the sliding effect stays within the button */
+    font-family: "Roboto", "Arial", sans-serif;
+  
+    line-height: 1rem;
+    font-weight: 500;
+}
+
+/* Sliding Animation */
+.filter-button::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: white; /* Color of the sliding line */
+    transform: translateX(-100%); /* Start the line off-screen */
+    transition: transform 0.3s ease;
+}
+
+/* Hover Effect */
+.filter-button:hover::after {
+    transform: translateX(0); /* Slide the line in on hover */
+}
+
+/* Active Button Style */
+.filter-button.active {
+    background: linear-gradient(45deg, #1de9b6, #1abc9c); /* Brighter gradient for active state */
+    border: 2px solid #ffffff; /* White border for active state */
+    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.2); /* Larger shadow for active state */
+}
+
+.filter-button.active::after {
+    transform: translateX(0); /* Keep the line visible for active state */
+}
+
+
+
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .filter-button {
+        padding: 10px 15px; /* Smaller padding for mobile */
+        font-size: 12px; /* Smaller font size for mobile */
+    }
+}
+
+@media (max-width: 480px) {
+    .filter-button {
+        padding: 8px 12px; /* Even smaller padding for small screens */
+        font-size: 11px; /* Smaller font size for small screens */
+    }
+}
+
+/* Task Feed Grid */
+.task-feed-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 32px;
+    padding: 24px;
+
+
+}
+
+
+
+.task-feed-item {
+    background-color: white;
+
+    max-height: 210px;
+    overflow: hidden;
+
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.task-feed-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.task-feed-item img {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+    border: 2px solid rgb(17 84 84 / 44%);
+    border-radius: 8px;
+}
+
+.task-feed-item:hover img {
+    transform: scale(1.05);
+}
+
+.task-feed-item .content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: start;
+    justify-content: space-around;
+    padding: 8px;
+    line-height: 1.4rem;
+    font-weight: 200;
+}
+
+.task-feed-item h2 {
+    font-size: 15px;
+    margin: 0 0 8px;
+    color: #262626;
+}
+
+.task-feed-item p {
+    font-size: 12px;
+    color: #9e9e9e;
+    margin: 5px 0;
+
+}
+
+.task-feed-item a {
+    color: #1abc9c;
+    text-decoration: none;
+}
+
+.task-feed-item a:hover {
+    text-decoration: underline;
+}
+
+/* Truncate Description */
+.description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.read-more-button {
+    color: #1abc9c;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 5px;
+    display: inline-block;
+    transition: color 0.3s ease;
+}
+
+.read-more-button:hover {
+    color: #16a085;
+}
+
+/* No Tasks Message */
+.no-tasks {
+    text-align: center;
+    color: #999;
+    font-size: 16px;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.action-button {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: #555;
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.action-button:hover {
+    color: #1abc9c;
+    transform: scale(1.1);
+}
+
+.action-button:active {
+    transform: scale(0.9);
+}
+
+.like-section{
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+/* Like Button */
+.like-button {
+    color: #e74c3c; /* Red color for like button */
+    font-size: 30px;
+}
+
+.like-button:hover {
+    color: #c0392b; /* Darker red on hover */
+}
+
+/* Comment Button */
+.comment-button {
+    color: #3498db; /* Blue color for comment button */
+    font-size: 20px;
+}
+
+.comment-button:hover {
+    color: #2980b9; /* Darker blue on hover */
+    
+}
+
+.task-details-container {
+   
+
+    margin: 10px 0;
+    border-radius: 5px;
+}
+
+.property-section {
+    margin-bottom: 10px;
+}
+
+.toggle-button {
+    background: none;
+    border: none;
+    color: #007bff;
+    cursor: pointer;
+    padding: 2px;
+    text-align: left;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+}
+
+.toggle-button:hover {
+    color: #0056b3;
+}
+
+.toggle-button::before {
+    content: "▶";
+    margin-right: 5px;
+    font-size: 12px;
+    transition: transform 0.2s;
+}
+
+.toggle-button.expanded::before {
+    content: "▼";
+}
+
+.property-content {
+    margin-left: 20px;
+    padding: 10px;
+    border-left: 2px solid #007bff;
+}
+
+/* Share Button */
+.share-button {
+    color: #2ecc71; /* Green color for share button */
+    font-size: 20px;
+}
+
+.share-button:hover {
+    color: #27ae60; /* Darker green on hover */
+}
+
+.action-buttons-all{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.action-buttons-all img{
+    height: 16px;
+    width: 16px;
+    
+}
+
+ /* Modal Styles */
+ /* Modal Styles */
+
+
+.modal-content {
+    display: flex;
+    background-color: white;
+    margin: auto;
+    border-radius: 10px;
+    width: 80%;
+    max-width: 1200px;
+    max-height: 80%;
+    overflow: hidden;
+}
+
+.modal-left {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px;
+}
+
+.modal-left img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 10px;
+}
+
+.modal-right {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    border-left: 1px solid #e1e1e1;
+    position: relative;
+}
+
+.modal-right h2 {
+    font-size: 20px;
+    color: #262626;
+    margin-bottom: 15px;
+}
+
+.comment-list {
+    list-style: none;
+    padding: 0;
+}
+
+.comment-item {
+    background-color: #f5f5f5;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.comment-item p {
+    margin: 0;
+    font-size: 14px;
+    color: #333;
+}
+
+.comment-item small {
+    font-size: 12px;
+    color: #888;
+}
+
+/* Add Comment Form */
+.modal-right form {
+    margin-top: 20px;
+}
+
+.modal-right textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #e1e1e1;
+    border-radius: 5px;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.modal-right button {
+    margin-top: 10px;
+    padding: 8px;
+    background-color: #1abc9c;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+}
+
+.modal-right button:hover {
+    background-color: #16a085;
+}
+
+/* Close Button */
+.close {
+    position: absolute;
+    top: 20px;
+    right: 35px;
+    color: #fff;
+    font-size: 40px;
+    font-weight: bold;
+    transition: 0.3s;
+    cursor: pointer;
+    z-index: 500;
+}
+
+.close:hover,
+.close:focus {
+    color: #bbb;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.modal-user-info{
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 16px;
+}
+.user-image{
+    height: 30px;
+    width: 30px;
+    border-radius: 50%;
+}
+
+/* Likes Section */
+.likes-count {
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.likes-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.likes-list li {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.likes-list li img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 10px;
+    object-fit: cover;
+    border: 2px solid #e1e1e1;
+    transition: transform 0.3s ease;
+}
+
+.likes-list li:hover img {
+    transform: scale(1.1);
+}
+
+.likes-list li a {
+    text-decoration: none;
+    color: #262626;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.likes-list li a:hover {
+    color: #1abc9c;
+}
+
+/* Loading Spinner Styles */
+.loading-spinner-feed {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+    position: absolute;
+}
+
+.spinner {
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    border-top: 4px solid #1abc9c;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+/* Mobile Responsiveness */
+/* Mobile Responsiveness */
+/* Mobile Responsiveness for Modal */
+@media (max-width: 768px) {
+    .filters{
+        border-bottom: 1px solid rgb(146 177 177 / 41%);
+        background-color: rgb(142 189 189 / 16%);
+
+        padding-top: 24px;
+    }
+    .feed-main-content-container{
+        margin: 0;
+        padding: 0;
+    }   
+    .task-feed-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Adjust grid columns */
+        gap: 24px; /* Further reduce gap between items */
+        padding: 16px 0px;
+    }
+
+    .users{
+        display: none;
+    }
+
+    .modal-content {
+        flex-direction: column; /* Stack modal content vertically */
+        width: 90%; /* Reduce modal width for smaller screens */
+        max-width: 100%; /* Allow modal to take full width */
+      
+    }
+
+    .modal-left,
+    .modal-right {
+        flex: 1; /* Ensure both sections take equal space */
+        width: 100%; /* Full width for both sections */
+        padding: 10px; /* Reduce padding */
+    }
+
+    .modal-left img {
+        max-width: 100%; /* Ensure image fits within the modal */
+        max-height: 300px; /* Limit image height */
+        border-radius: 10px; /* Add rounded corners */
+    }
+
+    .modal-right {
+        border-left: none; /* Remove left border */
+        border-top: 1px solid #e1e1e1; /* Add top border */
+        padding-top: 20px; /* Add spacing between image and comments */
+    }
+
+    .comment-list {
+        max-height: 200px; /* Limit comment list height */
+        overflow-y: auto; /* Add scroll for overflow */
+    }
+
+    .comment-item {
+        padding: 8px; /* Reduce padding for comments */
+        margin-bottom: 8px; /* Reduce margin between comments */
+    }
+
+    .comment-item p {
+        font-size: 12px; /* Reduce font size for comments */
+    }
+
+    .comment-item small {
+        font-size: 10px; /* Reduce font size for comment metadata */
+    }
+
+    .modal-right textarea {
+        font-size: 12px; /* Reduce font size for textarea */
+    }
+
+    .modal-right button {
+        font-size: 12px; /* Reduce font size for button */
+        padding: 6px 12px; /* Reduce button padding */
+    }
+}
+
+@media (max-width: 480px) {
+    .feed-main-content .container {
+        padding: 0px; /* Further reduce padding */
+    }
+
+    .users {
+        padding: 12px; /* Further reduce padding */
+    }
+
+    .user-list li {
+        padding: 8px; /* Further reduce padding */
+    }
+
+    .user-list li img {
+        width: 35px; /* Even smaller profile picture */
+        height: 35px;
+    }
+
+    .user-list li .user-info .username {
+        font-size: 13px; /* Even smaller font size */
+    }
+
+    .user-list li .user-info .follower-count {
+        font-size: 10px; /* Even smaller font size */
+    }
+
+    .follow-button {
+        padding: 4px 8px; /* Even smaller button */
+        font-size: 10px; /* Even smaller font size */
+    }
+
+    .filters {
+        gap: 6px; /* Further reduce gap between filter buttons */
+    }
+
+    .filter-button {
+        padding: 8px 12px; /* Even smaller padding */
+        font-size: 11px; /* Even smaller font size */
+    }
+
+    .task-feed-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Adjust grid columns */
+        gap: 32px; /* Further reduce gap between items */
+    }
+
+    .task-feed-item h2 {
+        font-size: 14px; /* Even smaller font size */
+    }
+
+    .task-feed-item p {
+        font-size: 11px; /* Even smaller font size */
+    }
+
+    .read-more-button {
+        font-size: 11px; /* Even smaller font size */
+    }
+
+    .modal-content{
+        flex-direction: column;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="feed-main-content">
+        <!-- Main Content -->
+        <div class="feed-main-content-container">
+
+            <!-- Filter Buttons -->
+            <div class="filters">
+                <a href="?filter_type=detail" class="filter-button {% if filter_type == 'detail' %}active{% endif %}">Details</a>
+                <a href="?filter_type=video" class="filter-button {% if filter_type == 'video' %}active{% endif %}">Videos</a>
+                <!-- <a href="?filter_type=post" class="filter-button {% if filter_type == 'post' %}active{% endif %}">Posts</a> -->
+                <a href="?filter_type=image" class="filter-button {% if filter_type == 'image' %}active{% endif %}">Images</a>
+                <a href="?filter_type=feedback" class="filter-button {% if filter_type == 'feedback' %}active{% endif %}">Feedback</a>
+                <a href="?" class="filter-button {% if not filter_type %}active{% endif %}">All</a>
+            </div>
+
+            <!-- Task Feed Grid -->
+            <div class="task-feed-grid">
+                {% for data in task_feed_data %}
+                <div class="task-feed-item">
+                    <!-- Display uploaded image -->
+                    {% if data.completion_details.uploaded_image %}
+                    <img src="{% if data.completion_details.uploaded_image %}{{ data.completion_details.uploaded_image.url }}{% else %}/media/symbols/default-image.png{% endif %}" 
+     alt="Completion Image" 
+     onclick="openModal('{% if data.completion_details.uploaded_image %}{{ data.completion_details.uploaded_image.url }}{% else %}/media/symbols/default-image.png{% endif %}', {{ data.task.id }}, '{{ data.task.user.username }}', '{{ data.task.user.profile_picture.url }}', type='all')" 
+     style="cursor: pointer;">
+                {% endif %}
+    
+                
+                    <div class="content">
+                        <h2>{{ data.task.title }}</h2>
+                
+                        <!-- Truncated Description -->
+                        <p class="description">{{ data.task.description }}</p>
+                
+                        <!-- Like, Comment, Share Buttons -->
+                        <div class="action-buttons-all">
+                            <div class="action-buttons">
+                                
+                                <div class="like-section">
+                                    <span id="like-button-{{ data.task.id }}" class="like-button" onclick="likeTask({{ data.task.id }})">
+                                       
+                                        {% if request.user in data.task.get_users_who_liked %}
+                                            <img src="/media/symbols/love.png" alt="heart"> <!-- Liked state -->
+                                            
+                                        {% else %}
+                                            <img src="/media/symbols/heart.png" alt="heart"> <!-- Unliked state -->
+                                        {% endif %}
+                                    </span>
+                                  <span id="like-count-{{ data.task.id }}" style="cursor: pointer;" 
+      onclick="openModal('{% if data.completion_details.uploaded_image %}{{ data.completion_details.uploaded_image.url }}{% else %}{% endif %}', {{ data.task.id }}, '{{ data.task.user.username }}', '{{ data.task.user.profile_picture.url }}', type='liked-users')">
+    {{ data.task.likes.count }}
+</span>
+                                </div>
+                                <button class="action-button comment-button" 
+        title="Comment" 
+        onclick="openModal('{{ data.completion_details.uploaded_image.url }}', {{ data.task.id }}, '{{ data.task.user.username }}', '{{ data.task.user.profile_picture.url }}',type='comments')">
+    <img src="/media/symbols/chat.png" alt="chat">
+</button>
+
+{% if data.task.description  %}
+<button class="action-button share-button" 
+        title="Share"
+        onclick="openModal('{{ data.completion_details.uploaded_image.url }}', {{ data.task.id }}, '{{ data.task.user.username }}', '{{ data.task.user.profile_picture.url }}',  type= 'description')">
+    <img src="/media/symbols/document.png" alt="share">
+</button>
+{% endif %}
+
+{% if data.completion_details.completion_details %}
+<button class="action-button share-button"
+        title="Share"
+        
+        onclick="openModal('{{ data.completion_details.uploaded_image.url }}', {{ data.task.id }}, '{{ data.task.user.username }}', '{{ data.task.user.profile_picture.url }}',  type='completed-details')">
+    <img src="/media/symbols/completed-task.png" alt="share">
+</button>
+{% endif %}
+                            </div>
+                    
+                            <!-- Read More Button -->
+                            <a href="{% url 'task_detail' data.task.id %}" class="read-more-button">Read More</a>
+                    
+                        </div>
+                        <!-- Display uploaded files -->
+                        {% if data.completion_details.completion_files %}
+                            <p><strong>Files:</strong></p>
+                            <ul>
+                                {% for file_url in data.completion_details.completion_files %}
+                                    <li><a href="{{ file_url }}" target="_blank">{{ file_url }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                
+                        <!-- Display uploaded file -->
+                        {% if data.completion_details.uploaded_file %}
+                            <p><strong>File:</strong> <a href="{{ data.completion_details.uploaded_file.url }}" target="_blank">Download File</a></p>
+                        {% endif %}
+                
+                        <!-- Display partner feedback -->
+                        {% if data.completion_details.partner_feedback %}
+                            <p><strong>Partner Feedback:</strong> {{ data.completion_details.partner_feedback.feedback_text }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                    <p class="no-tasks">No completed tasks with completion details found.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Sidebar for Top 5 Users -->
+        <!-- Sidebar for Top 5 Users -->
+<div class="users">
+    <h2>Suggested for you</h2>
+    <ul class="user-list">
+        {% for user in top_users %}
+            <li  user>
+                <!-- Check if profile_picture exists -->
+                <a href="{% url 'view_profile_id' user.id %}" class="user-link">
+                    {% if user.profile_picture %}
+                        <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}">
+                    {% else %}
+                        <!-- Display a default image or placeholder if no profile picture exists -->
+                        <img src="/media/symbols/default-profile-pic.jpg" alt="Default Profile Picture">
+                    {% endif %}
+                </a>
+
+                <!-- User Info -->
+                <div class="user-info">
+                    <a href="{% url 'view_profile_id' user.id %}" class="user-link">
+                        <span class="username">{{ user.username }}</span>
+                        <span class="follower-count">{{ user.follower_count }} followers</span>
+                    </a>
+                </div>
+
+                <!-- Follow/Unfollow Button -->
+                <form action="{% url 'follow_user' user.id %}" method="post" class="follow-form">
+                    {% csrf_token %}
+                    {% if request.user in user.followers.all %}
+                        <button type="submit" class="follow-button unfollow">Unfollow</button>
+                    {% else %}
+                        <button type="submit" class="follow-button follow">Follow</button>
+                    {% endif %}
+                </form>
+            </li>
+        {% empty %}
+            <li>No users found.</li>
+        {% endfor %}
+    </ul>
+</div>
+    </div>
+   <!-- Modal Structure -->
+    <!-- Modal Structure -->
+    <!-- Modal Structure -->
+<!-- Modal Structure -->
+<div id="image-modal" class="modal">
+    <span class="close">&times;</span>
+    <div class="modal-content">
+        <!-- User Info Section -->
+        <div class="modal-left">
+            <div class="modal-user-info">
+                <img id="user-image" src="" alt="User Image" class="user-image">
+                <span id="user-name" class="username"></span>
+            </div>
+    
+            <!-- Left Column: Image -->
+            <div >
+                <img id="modal-image" src="" alt="Completion Image">
+            </div>
+        </div>
+
+        <!-- Right Column: Dynamic Content -->
+        <div class="modal-right">
+            <div class="task-details-container">
+                <!-- Description Section -->
+                <div class="property-section">
+                    <button class="toggle-button" onclick="toggleSection('description')"> Description</button>
+                    <div id="description-content" class="property-content" style="display: none;">
+                        <pre id="task-description"></pre>
+                    </div>
+                </div>
+        
+                <!-- Likes Section -->
+                <div class="property-section">
+                    <button class="toggle-button" onclick="toggleSection('likes')"> Likes</button>
+                    <div id="likes-content" class="property-content" style="display: none;">
+                        <ul id="likes-list"></ul>
+                    </div>
+                </div>
+
+                <div class="property-section">
+                    <button class="toggle-button" onclick="toggleSection('comments')"> Comments</button>
+                    <div id="comments-content" class="property-content" style="display: none;">
+                        <!-- Comments List -->
+                        <ul class="comment-list"></ul>
+        
+                        <!-- Add Comment Form -->
+                        <form method="post" action="{% url 'add_comment' 0 %}" id="comment-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="task_id" id="task-id-input">
+                            <textarea name="text" placeholder="Add a comment..." required></textarea>
+                            <button type="submit">Post Comment</button>
+                        </form>
+                    </div>
+                </div>
+        
+                <!-- Completion Details Section -->
+                <div class="property-section">
+                    <button class="toggle-button" onclick="toggleSection('completion')"> Completion Details</button>
+                    <div id="completion-content" class="property-content" style="display: none;">
+                        <pre id="completion-details"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+  
+  
+
+ <!-- Modal Structure -->
+<div id="image-modal" class="modal">
+    <span class="close">&times;</span>
+    <div class="modal-content">
+        <!-- Left Column: Image and User Info -->
+        <div class="modal-left">
+            <div class="modal-user-info">
+                <img id="user-image" src="" alt="User Image" class="user-image">
+                <span id="user-name" class="username"></span>
+            </div>
+            <img id="modal-image" src="" alt="Completion Image">
+        </div>
+
+        <!-- Right Column: Task Details, Comments, Likes, etc. -->
+        <div class="modal-right">
+            <div id="loading-spinner-feed" class="loading-spinner-feed" style="display: none;">
+                <div class="spinner">hii</div>
+            </div>
+                      
+            
+            <div class="task-details-container">
+                <!-- Loading Spinner -->
+      <!-- Description Section -->
+                <div class="property-section">
+                    <button class="toggle-button" onclick="toggleSection('description')">▶ Description</button>
+                    <div id="description-content" class="property-content" style="display: none;">
+                        <pre id="task-description"></pre>
+                    </div>
+                </div>
+        
+        
+                <!-- Completion Details Section -->
+                <div class="property-section">
+                    <button class="toggle-button" onclick="toggleSection('completion')">▶ Completion Details</button>
+                    <div id="completion-content" class="property-content" style="display: none;">
+                        <pre id="completion-details"></pre>
+                    </div>
+                </div>
+        
+                <!-- Comments Section -->
+                <div class="property-section">
+                    <button class="toggle-button" onclick="toggleSection('comments')">▶ Comments</button>
+                    <div id="comments-content" class="property-content" style="display: none;">
+                        <!-- Comments List -->
+                        <ul class="comment-list"></ul>
+        
+                        <!-- Add Comment Form -->
+                        <form method="post" action="{% url 'add_comment' 0 %}" id="comment-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="task_id" id="task-id-input">
+                            <textarea name="text" placeholder="Add a comment..." required></textarea>
+                            <button type="submit">Post Comment</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="property-section">
+                    <button class="toggle-button" onclick="toggleSection('likes')">▶ Likes</button>
+                    <div id="likes-content" class="property-content" style="display: none;">
+                        <!-- Likes Count -->
+                        <div class="likes-count">
+                            <span id="likes-count">0 likes</span>
+                        </div>
+                
+                        <!-- Likes List -->
+                        <ul id="likes-list" class="likes-list"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+             
+
+       
+    </div>
+</div>
+
+ 
+</div>
+</body>
+<script>
+  
+    function likeTask(taskId) {
+        fetch(`/like-task/${taskId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            const likeButton = document.getElementById(`like-button-${taskId}`);
+            const likeCount = document.getElementById(`like-count-${taskId}`);
+
+            if (data.liked) {
+    likeButton.innerHTML = '<img src="/media/symbols/love.png" alt="heart">';
+} else {
+    likeButton.innerHTML = '<img src="/media/symbols/heart.png" alt="heart">';
+}
+
+
+            likeCount.textContent = data.like_count;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    }
+
+
+    function openModal(imageSrc, taskId, username, profilePicture, type) {
+    console.log("Opening modal for Task ID:", taskId); // Debugging: Log the taskId
+
+    const modal = document.getElementById("image-modal");
+    const modalImg = document.getElementById("modal-image");
+    const userImage = document.getElementById("user-image");
+    const userNameSpan = document.getElementById("user-name");
+
+    // Display the modal
+    modal.style.display = "block";
+
+    // Set the task image
+    modalImg.src = imageSrc;
+
+    // Set the user's profile picture and username
+    userImage.src = profilePicture || "/media/symbols/default-profile-pic.jpg";
+    userImage.alt = username;
+    userNameSpan.textContent = username;
+
+    // Show the loading spinner
+    const loadingSpinner = document.getElementById("loading-spinner-feed");
+    loadingSpinner.style.display = "flex";
+
+    // Fetch and display task details
+    fetchTaskDetails(taskId);
+}
+
+function fetchTaskDetails(taskId) {
+    // Show the loading spinner
+    // const loadingSpinner = document.getElementById("loading-spinner-feed");
+    // loadingSpinner.style.display = "flex";
+
+    fetch(`/task/${taskId}/details/`)
+        .then(response => response.json())
+        .then(data => {
+            console.log("Fetched task details:", data); // Debugging: Log the fetched data
+
+            // Update the description section
+            const descriptionContent = document.getElementById("description-content");
+            descriptionContent.style.display = "block";
+            document.getElementById("task-description").textContent = data.description || "No description available.";
+
+            // Update the completion details section
+            const completionContent = document.getElementById("completion-content");
+            completionContent.style.display = "block";
+            document.getElementById("completion-details").textContent = data.completion_details.completion_details || "No completion details available.";
+
+            // Update the likes section
+            const likesContent = document.getElementById("likes-content");
+            likesContent.style.display = "block";
+            const likesList = document.getElementById("likes-list");
+            const likesCount = document.getElementById("likes-count");
+
+            // Update likes count
+            likesCount.textContent = `${data.likes.length} likes`;
+            likesList.innerHTML = ""; // Clear existing likes
+
+            if (data.likes && data.likes.length > 0) {
+                data.likes.forEach(like => {
+                    const listItem = document.createElement("li");
+                    listItem.style.display = "flex";
+                    listItem.style.alignItems = "center";
+                    listItem.style.marginBottom = "10px";
+
+                    // Create an image element for the user's profile picture
+                    const profileImg = document.createElement("img");
+                    profileImg.src = like.user.profile_picture || "/media/symbols/default-profile-pic.jpg";
+                    profileImg.alt = `${like.user.username}'s profile picture`;
+                    profileImg.style.width = "40px";
+                    profileImg.style.height = "40px";
+                    profileImg.style.borderRadius = "50%";
+                    profileImg.style.marginRight = "10px";
+
+                    // Create a link to the user's profile
+                    const profileLink = document.createElement("a");
+                    profileLink.href = `/user/profile/${like.user.id}/`;
+                    profileLink.textContent = like.user.username;
+                    profileLink.style.textDecoration = "none";
+                    profileLink.style.color = "#1abc9c";
+                    profileLink.style.fontSize = "14px";
+
+                    // Append the image and link to the list item
+                    listItem.appendChild(profileImg);
+                    listItem.appendChild(profileLink);
+
+                    // Append the list item to the likes list
+                    likesList.appendChild(listItem);
+                });
+            } else {
+                // Display a message if no users have liked the task
+                const noLikesMessage = document.createElement("li");
+                noLikesMessage.textContent = "No likes yet.";
+                likesList.appendChild(noLikesMessage);
+            }
+
+            // Update the comments section
+            const commentsContent = document.getElementById("comments-content");
+            commentsContent.style.display = "block";
+            const commentList = document.querySelector(".comment-list");
+            commentList.innerHTML = ""; // Clear existing comments
+
+            if (data.comments && data.comments.length > 0) {
+                data.comments.forEach(comment => {
+                    const commentItem = document.createElement("li");
+                    commentItem.classList.add("comment-item");
+                    commentItem.innerHTML = `
+                        <p>${comment.text}</p>
+                        <small>By ${comment.user.username} on ${new Date(comment.created_at).toLocaleString()}</small>
+                    `;
+                    commentList.appendChild(commentItem);
+                });
+            } else {
+                // Display a message if no comments are available
+                const noCommentsMessage = document.createElement("li");
+                noCommentsMessage.textContent = "No comments yet.";
+                commentList.appendChild(noCommentsMessage);
+            }
+
+            // Set the task ID in the comment form
+            document.getElementById('task-id-input').value = taskId;
+
+            // Hide the loading spinner
+            loadingSpinner.style.display = "none";
+        })
+        .catch(error => {
+            console.error("Error fetching task details:", error);
+
+            // Hide the loading spinner in case of an error
+            loadingSpinner.style.display = "none";
+        });
+}
+
+
+
+document.getElementById('comment-form').addEventListener('submit', function (event) {
+    event.preventDefault(); // Prevent the default form submission
+
+    const formData = new FormData(this); // Get form data
+    const taskId = document.getElementById('task-id-input').value; // Get the task ID
+
+    fetch(`/task/${taskId}/add-comment/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}', // Include the CSRF token
+            'X-Requested-With': 'XMLHttpRequest', // Indicate this is an AJAX request
+        },
+        body: formData, // Send form data
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Append the new comment to the comment list
+            const commentList = document.querySelector('.comment-list');
+            const commentItem = document.createElement('li');
+            const noCommentsMessage = commentList.querySelector('li');
+            if (noCommentsMessage && noCommentsMessage.textContent === "No comments yet.") {
+                commentList.removeChild(noCommentsMessage);
+            }
+
+            commentItem.classList.add('comment-item');
+            commentItem.innerHTML = `
+                <p>${data.comment.text}</p>
+                <small>By ${data.comment.user.username} on ${new Date(data.comment.created_at).toLocaleString()}</small>
+            `;
+            commentList.appendChild(commentItem);
+
+            // Clear the comment form textarea
+            this.querySelector('textarea').value = '';
+        } else {
+            alert('Failed to add comment: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    });
+}); 
+
+const modal = document.getElementById("image-modal");
+const closeBtn = document.querySelector(".close");
+
+// Function to close the modal
+function closeModal() {
+    const modal = document.getElementById("image-modal");
+    const loadingSpinner = document.getElementById("loading-spinner-feed");
+
+    // Hide the modal and spinner
+    modal.style.display = "none";
+    loadingSpinner.style.display = "none";
+}
+
+// Add event listener to the close button
+closeBtn.addEventListener("click", closeModal);   
+
+
+</script>
+</html>
+{% endblock %}

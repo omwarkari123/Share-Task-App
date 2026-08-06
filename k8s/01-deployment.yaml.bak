@@ -1,0 +1,222 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todolist-app
+  namespace: todolist
+  labels:
+    app: todolist-app
+    version: v1
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: todolist-app
+  template:
+    metadata:
+      labels:
+        app: todolist-app
+        version: v1
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics/"
+        logs.cloudwatch.amazonaws.com/enabled: "true"
+    spec:
+      serviceAccountName: todolist-app
+
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - todolist-app
+              topologyKey: kubernetes.io/hostname
+
+      initContainers:
+      - name: db-migrate
+        image: REPLACE_WITH_WEB_IMAGE:latest
+        imagePullPolicy: IfNotPresent
+        command: ["python", "manage.py", "migrate"]
+        envFrom:
+        - configMapRef:
+            name: django-config
+        - secretRef:
+            name: django-secrets
+        env:
+        - name: POSTGRES_HOST
+          value: postgres-service
+        # FIX 1: Disable SSL redirect inside the pod — TLS is terminated at the
+        # ALB/ingress level. Without this, Django 301-redirects the probe
+        # requests, causing startup probe failures.
+        - name: SECURE_SSL_REDIRECT
+          value: "False"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "200m"
+
+      - name: static-collect
+        image: REPLACE_WITH_WEB_IMAGE:latest
+        imagePullPolicy: IfNotPresent
+        command: ["python", "manage.py", "collectstatic", "--noinput"]
+        envFrom:
+        - configMapRef:
+            name: django-config
+        - secretRef:
+            name: django-secrets
+        env:
+        - name: POSTGRES_HOST
+          value: postgres-service
+        - name: SECURE_SSL_REDIRECT
+          value: "False"
+        volumeMounts:
+        - name: static-files
+          mountPath: /app/staticfiles
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "200m"
+
+      containers:
+      - name: todolist
+        image: REPLACE_WITH_WEB_IMAGE:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8000
+          protocol: TCP
+        envFrom:
+        - configMapRef:
+            name: django-config
+        - secretRef:
+            name: django-secrets
+        env:
+        - name: POSTGRES_HOST
+          value: postgres-service
+        - name: REDIS_URL
+          value: redis://redis-service:6379/0
+        - name: GUNICORN_CMD_ARGS
+          value: "--workers 4 --worker-class sync --bind 0.0.0.0:8000 --timeout 120"
+        # FIX 1 (continued): Disable SECURE_SSL_REDIRECT so Django does not 301
+        # the probe requests. TLS termination happens at the load balancer.
+        - name: SECURE_SSL_REDIRECT
+          value: "False"
+
+        # FIX 2: All probes now use scheme: HTTP (matches Daphne listening on
+        # plain HTTP at 0.0.0.0:8000). Previously the startup probe used HTTPS
+        # which caused "Client.Timeout exceeded while awaiting headers".
+        livenessProbe:
+          httpGet:
+            path: /health/live/
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+
+        readinessProbe:
+          httpGet:
+            path: /health/ready/
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+
+        # FIX 3: Increased timeoutSeconds from 3 → 10 and failureThreshold from
+        # 30 → 12 to give Django/Daphne enough time to finish startup (db
+        # connections, cache warmup) while still failing fast if something is
+        # truly broken. Total grace period = 10s × 12 = 120 seconds.
+        startupProbe:
+          httpGet:
+            path: /health/live/
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 10
+          failureThreshold: 12
+
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1024Mi"
+            cpu: "500m"
+
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+            - ALL
+
+        volumeMounts:
+        - name: static-files
+          mountPath: /app/staticfiles
+        - name: media-files
+          mountPath: /app/media
+        - name: tmp
+          mountPath: /tmp
+        - name: var-run
+          mountPath: /var/run
+
+      - name: cloudwatch-agent
+        image: amazon/cloudwatch-agent:latest
+        imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "50m"
+          limits:
+            memory: "256Mi"
+            cpu: "100m"
+        volumeMounts:
+        - name: cloudwatch-config
+          mountPath: /etc/amazon/amazon-cloudwatch-agent
+          readOnly: true
+        env:
+        - name: AWS_REGION
+          value: "ap-south-1"
+        - name: USE_SSMD
+          value: "False"
+
+      volumes:
+      - name: static-files
+        emptyDir:
+          sizeLimit: 500Mi
+      - name: media-files
+        emptyDir:
+          sizeLimit: 1Gi
+      - name: tmp
+        emptyDir:
+          sizeLimit: 256Mi
+      - name: var-run
+        emptyDir:
+          sizeLimit: 128Mi
+      - name: cloudwatch-config
+        configMap:
+          name: cloudwatch-config
+          defaultMode: 0644
+          optional: true

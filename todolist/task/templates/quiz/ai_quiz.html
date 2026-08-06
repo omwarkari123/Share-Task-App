@@ -1,0 +1,300 @@
+{% extends "task/base.html" %}
+
+{% block content %}
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Quiz Generator</title>
+  <style>
+/* General Body and Container Styles */
+body.quiz-app-body {
+  font-family: Arial, sans-serif;
+  background-color: #f4f7fa;
+  margin: 0;
+  padding: 0;
+  color: #333;
+  min-height: 100vh; /* Ensures the body takes up at least the full height of the viewport */
+  display: flex;
+  flex-direction: column;
+ 
+}
+.quiz-container {
+  width: 80%;
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 20px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  max-height: 90vh; /* Limits the height of the quiz container */
+  overflow-y: auto; /* Enables scrolling when the content overflows */
+
+}
+
+.quiz-subject-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.quiz-subject-heading {
+  font-size: 1.8rem;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+/* Form Styles */
+.quiz-form {
+  display: flex;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.quiz-form-label {
+  font-size: 1rem;
+  color: #34495e;
+  margin-bottom: 5px;
+}
+
+.quiz-input-text, select {
+  padding: 8px 12px;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  outline: none;
+}
+
+.quiz-input-text:focus, select:focus {
+  border-color: #3498db;
+}
+
+.quiz-primary-btn, .quiz-secondary-btn {
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  border: none;
+}
+
+.quiz-primary-btn {
+  background-color: #3498db;
+  color: white;
+}
+
+.quiz-primary-btn:hover {
+  background-color: #2980b9;
+}
+
+.quiz-secondary-btn {
+  background-color: #95a5a6;
+  color: white;
+}
+
+.quiz-secondary-btn:hover {
+  background-color: #7f8c8d;
+}
+
+.quiz-option-label {
+  display: block;
+  font-size: 1rem;
+  margin-bottom: 8px;
+  color: #34495e;
+}
+
+.quiz-radio-input {
+  margin-right: 10px;
+}
+
+/* Quiz Results Styles */
+.quiz-results-list {
+  margin-top: 20px;
+  padding-left: 20px;
+  list-style-type: none;
+}
+
+.quiz-result-item {
+  font-size: 1rem;
+  padding: 10px;
+  margin-bottom: 15px;
+  background-color: #ecf0f1;
+  border-radius: 8px;
+  border-left: 5px solid #3498db;
+}
+
+.quiz-answer-correct {
+  color: #2ecc71;
+  font-weight: bold;
+}
+
+.quiz-answer-wrong {
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+/* Card-style for each Question */
+.quiz-question-card {
+  background-color: #fafafa;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.quiz-question-card p {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.quiz-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+
+/* Toggle Form Animation */
+#quiz-subject-form {
+  display: block;
+  transition: all 0.3s ease;
+}
+
+#quiz-subject-form.hidden {
+  display: none;
+}
+
+/* Media Queries for responsiveness */
+@media screen and (max-width: 768px) {
+  .quiz-container {
+    width: 90%;
+    padding: 15px;
+  }
+
+  .quiz-subject-heading {
+    font-size: 1.5rem;
+  }
+
+  .quiz-form-label {
+    font-size: 0.9rem;
+  }
+
+  .quiz-input-text, select, .quiz-primary-btn, .quiz-secondary-btn {
+    font-size: 0.9rem;
+  }
+
+  .quiz-option-label {
+    font-size: 0.9rem;
+  }
+}
+
+  </style>
+</head>
+<body class="quiz-app-body">
+
+  <div class="quiz-container">
+    <!-- Always show subject input at the top -->
+    <div id="quiz-subject-form">
+      <form method="post" class="quiz-form" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="change_subject">
+    
+        <label class="quiz-form-label" style="flex-basis: 100%; font-weight: 500;">Enter Subject:</label>
+        <input type="text" name="subject" class="quiz-input-text" required 
+               style="flex: 1; padding: 8px 12px;" value="{% if subject %}{{ subject }}{% endif %}">
+    
+        <label class="quiz-form-label" style="flex-basis: 100%; font-weight: 500;">Select Difficulty:</label>
+        <select name="level" required>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      
+        <select name="question_count" required>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="40">40</option>
+        </select>
+        
+    
+        <button type="submit" class="quiz-primary-btn"
+                style="width: 100%; padding: 10px 16px; margin-top: 10px;">
+          {% if show_quiz or show_results %}Change Subject{% else %}Generate Quiz{% endif %}
+        </button>
+      </form>
+    </div>
+
+    <button onclick="toggleSubjectForm()" class="quiz-secondary-btn" {% if not show_quiz and not show_results %}style="display: none;"{% endif %}>
+      Change Subject
+    </button>
+
+    {% if show_quiz %}
+  <div class="quiz-subject-header">
+    <h2 class="quiz-subject-heading">Subject: {{ subject }}</h2>
+  </div>
+
+  <form method="post" class="sumit-quiz-form">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="submit_quiz">
+
+    <!-- Make the questions container scrollable -->
+    <div class="quiz-scrollable-container">
+      {% for q in questions %}
+        <div class="quiz-question-card">
+          <p><strong>{{ forloop.counter }}. {{ q.question }}</strong></p>
+          <div class="quiz-options-list">
+            {% for option in q.options %}
+              <label class="quiz-option-label">
+                <input type="radio" class="quiz-radio-input" name="q{{ forloop.parentloop.counter0 }}" value="{{ option.0 }}" required>
+                {{ option.1 }}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="quiz-primary-btn">Submit Quiz</button>
+  </form>
+{% endif %}
+
+
+    {% if show_results %}
+      <div class="quiz-subject-header">
+        <h2 class="quiz-subject-heading">Your Score: {{ score }} / {{ results|length }}</h2>
+      </div>
+      <ul class="quiz-results-list">
+        {% for r in results %}
+          <li class="quiz-result-item">
+            <strong>{{ r.question }}</strong><br>
+            Your Answer: <span class="{% if r.is_correct %}quiz-answer-correct{% else %}quiz-answer-wrong{% endif %}">{{ r.your_answer }}</span><br>
+            Correct Answer: {{ r.correct }}
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="quiz-actions-container">
+        <form method="post" style="display: inline;">
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="retake_quiz">
+          <button type="submit" class="quiz-primary-btn">Retake Quiz</button>
+        </form>
+      </div>
+    {% endif %}
+
+  </div>
+
+  <script>
+    function toggleSubjectForm() {
+      const form = document.getElementById('quiz-subject-form');
+      if (form.style.display === 'none') {
+        form.style.display = 'block';
+      } else {
+        form.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>
+
+{% endblock %}

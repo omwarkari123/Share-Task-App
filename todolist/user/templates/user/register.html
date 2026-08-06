@@ -1,0 +1,116 @@
+{% extends 'task/base.html' %}
+
+{% block title %}Register - My Django Project{% endblock %}
+
+{% block header %}
+{# Empty block to hide the header #}
+{% endblock %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        input {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px;
+            background-color: #16a085;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #00c8a0;
+        }
+        button:disabled {
+            background-color: #aaaaaa;
+            cursor: not-allowed;
+        }
+        .login-link {
+            text-align: center;
+            margin-top: 10px;
+        }
+        .login-link a {
+            color: #007BFF;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Register</h1>
+        <form method="post" action="{% if token %}{% url 'register_with_token' token %}{% else %}{% url 'register' %}{% endif %}" onsubmit="handleRegister(event)">
+            {% csrf_token %}
+            
+            <input type="text" name="username" placeholder="Username" required>
+            
+            {% if token %}
+                <input type="email" value="{{ email }}" name="email" placeholder="Email" readonly required>
+            {% else %}
+                <input type="email" value="{{ email }}" name="email" placeholder="Email" required>
+            {% endif %}
+            
+            <input type="password" name="password" placeholder="Password" required>
+            
+            <button type="submit" id="register-button">Register</button>
+        </form>
+        
+        <div class="login-link">
+            <p>Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+        </div>
+    </div>
+
+    <script>
+        function handleRegister(event) {
+            const registerButton = document.getElementById('register-button');
+            registerButton.textContent = 'Loading...';
+            registerButton.disabled = true; // Disable button to prevent multiple submissions
+        }
+
+        // Reset button when navigating back (even from cache)
+        window.addEventListener("pageshow", function(event) {
+            const registerButton = document.getElementById('register-button');
+            if (registerButton) {
+                registerButton.textContent = 'Register';  // Reset button text
+                registerButton.disabled = false; // Enable the button again
+            }
+        });
+    </script>
+</body>
+</html>
+{% endblock %}
+
+{% block footer %}
+{# Empty block to hide the footer #}
+{% endblock %}

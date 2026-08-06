@@ -1,0 +1,158 @@
+{% extends 'task/base.html' %}
+
+{% block content %}
+<div>
+    <h1>Suggested Users for Task: {{ task.title }}</h1>
+
+    <div class="container">
+        <h2>Currently Working on Similar Tasks</h2>
+        <ul class="user-list">
+            {% for user in task_data.users_in_progress %}
+                <li class="user-chat">
+                    <div class="user-info">
+                        <strong>{{ user.username }}</strong>
+                    </div>
+                    <ul class="task-sub-list">
+                        {% for user_task in user.tasks %}
+                            <li class="task-item">
+                                <strong>Task Title:</strong> {{ user_task.task_title }}
+                                <a href="{% url 'task_detail' user_task.task_id %}" class="task-details-button">View Task Details</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <!-- Pass task details in the chat URL -->
+                    <a href="{% url 'chat' task.id  %}?receiver_id={{user.user_id }}" class="chat-button">lets Chat</a>
+                </li>
+            {% empty %}
+                <li class="no-users">No users currently working on similar tasks.</li>
+            {% endfor %}
+        </ul>
+
+        <h2>Completed Task Users</h2>
+        <ul class="user-list">
+            {% for user in task_data.users_completed %}
+                <li class="user-chat">
+                    <div class="user-info">
+                        <strong>{{ user.username }}</strong>
+                    </div>
+                    <ul class="task-sub-list">
+                        {% for user_task in user.tasks %}
+                            <li class="task-item">
+                                <strong>Task Title:</strong> {{ user_task.task_title }}
+                                <a href="{% url 'task_detail' user_task.task_id %}" class="task-details-button">View Task Details</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <!-- Pass task details in the chat URL -->
+                    <a href="{% url 'chat' task.id  %}?receiver_id={{user.user_id}}" class="chat-button">lets Chat</a>
+                </li>
+            {% empty %}
+                <li class="no-users">No users have completed similar tasks.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<style>
+    /* General Styles */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f8f9fa;
+        color: #333;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        max-width: 800px;
+        margin: 20px auto;
+        padding: 20px;
+        background-color: #ffffff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        border-radius: 12px;
+    }
+
+    h1 {
+        text-align: center;
+        color: #1abc9c;
+        margin-bottom: 20px;
+    }
+
+    h2 {
+        color: #333;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #1abc9c;
+        padding-bottom: 5px;
+    }
+
+    .user-list {
+        list-style-type: none;
+        padding: 0;
+    }
+
+    .user-chat {
+        background-color: #ffffff;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .user-info {
+        font-size: 1.1em;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+    .task-sub-list {
+        list-style-type: none;
+        padding-left: 20px;
+        margin-top: 10px;
+    }
+
+    .task-item {
+        background-color: #f8f9fa;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        border: 1px solid #ddd;
+    }
+
+    .task-details-button {
+        display: inline-block;
+        padding: 5px 10px;
+        background-color: #1abc9c;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        margin-left: 10px;
+        transition: background-color 0.3s ease;
+    }
+
+    .task-details-button:hover {
+        background-color: #16a085;
+    }
+
+    .chat-button {
+        display: inline-block;
+        padding: 5px 10px;
+        background-color: #1abc9c;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        margin-top: 10px;
+        transition: background-color 0.3s ease;
+    }
+
+    .chat-button:hover {
+        background-color: #16a085;
+    }
+
+    .no-users {
+        color: #555;
+        font-style: italic;
+    }
+</style>
+
+{% endblock %}

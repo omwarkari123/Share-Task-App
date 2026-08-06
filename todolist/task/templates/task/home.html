@@ -1,0 +1,3566 @@
+
+
+{% extends 'task/base.html' %}
+
+{% block content %}
+
+<style>
+
+ 
+    
+    /* Button styling */
+    /* Button styling */
+    /* Center the button */
+    
+    
+        /* Dashboard Layout */
+    .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh; /* Full viewport height */
+            overflow: hidden; /* Prevent double scrollbars */
+    
+        }
+  
+    .button-container {
+        display: flex;
+        justify-content: center; /* Center horizontally */
+        margin-bottom: 10px; /* Space below the button */
+    }
+    
+    
+    a.suggested-users-button img{
+        height: 30px;
+        width: 30px;
+    }
+    
+    
+    div.task-mid-buttons{
+        display: flex;
+        gap:8px;
+    }
+    
+    /* Main Content */
+    /* Main Content */
+     .main-content {
+            flex: 1; /* Take remaining space */
+            padding: 16px;
+            height: calc(100vh - 60px); /* Adjust height to account for header */
+            overflow-y: auto;
+            
+        }
+    
+        /* Task Grid */
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            margin-bottom: 20px; /* Reduce margin for better scrolling */
+        
+        }
+    
+    
+    /* Header */
+    .header {
+        display: flex
+        
+    ;
+        justify-content: space-between;
+        padding: 8px;
+        align-items: center;
+        background-color: #ffffff;
+    }
+    
+    .header h1 {
+        font-size: 24px;
+        color: #1abc9c; /* Accent color for header */
+    }
+    
+    .header-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    
+    
+    
+    .private-task-toggle {
+        display: flex;
+        align-items: center;
+    }
+    
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 24px;
+    }
+    
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    
+    .slider {
+        background-color: #ccc;
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 24px;
+        transition: 0.3s;
+    }
+    
+    .slider::before {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        left: 2px;
+        bottom: 2px;
+        background-color: white;
+        border-radius: 50%;
+        transition: 0.3s;
+    }
+    
+    .lock-icon {
+        position: absolute;
+        font-size: 14px;
+        color: white;
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+    
+    .switch input:checked + .slider {
+        background-color: #4caf50;
+    }
+    
+    .switch input:checked + .slider::before {
+        transform: translateX(26px);
+    }
+    
+    .switch input:checked + .slider .lock-icon {
+        content: "🔒"; /* Locked Icon */
+    }
+    
+    .switch input:not(:checked) + .slider .lock-icon {
+        content: "🔓"; /* Unlocked Icon */
+    }
+    
+    
+    .search-bar {
+        padding: 8px 12px;
+        border: 1px solid #ddd; /* Light border */
+        background-color: #f8f9fa; /* Light background */
+        border-radius: 5px;
+        width: 200px;
+    }
+    
+    .filter-button {
+        padding: 8px 12px;
+        background-color: #f8f9fa; /* Light background */
+        color: #555; /* Darker text */
+        border: 1px solid #ddd; /* Light border */
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    
+    .filter-button:hover, .view-chats-button:hover {
+        background-color: #1abc9c; /* Accent color on hover */
+        color: white;
+    }
+    
+    /* Filter Section Styles */
+    .filter-group {
+        margin-bottom: 20px;
+    }
+    
+    .filter-group h4 {
+        font-size: 14px;
+        color: #555;
+        margin-bottom: 10px;
+        font-weight: 500;
+    }
+    
+    .filter-options {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+    
+    .modern-select {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        color: #333;
+        background-color: #f9f9f9;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .modern-select:hover {
+        border-color: #007BFF;
+        background-color: #fff;
+    }
+    
+    .filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    /* Custom Loader Styles */
+#buttonLoader {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-left: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Button state during loading */
+.btn-loading {
+    position: relative;
+    padding-right: 40px;
+}
+
+.btn-loading .loader {
+    display: inline-block;
+}
+
+.btn-loading #buttonText {
+    margin-right: 5px;
+}
+
+    /* Header Actions */
+.header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.search-bar {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    flex: 1;
+    max-width: 300px;
+}
+
+/* Base Styles */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background-color: rgba(15, 32, 30, 0.8); /* Semi-transparent background */
+    backdrop-filter: blur(10px); /* Blur effect for glassy look */
+    -webkit-backdrop-filter: blur(100px); /* Safari support */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1); /* Optional: subtle border for better contrast */
+}
+
+.header-actions-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Search Bar */
+.search-container {
+    flex: 1;
+    min-width: 150px;
+}
+
+.search-bar {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #444;
+    border-radius: 4px;
+    background-color: #1e1e1e;
+    color: #fff;
+    font-size: 14px;
+}
+
+.search-bar::placeholder {
+    color: #888;
+}
+
+/* Dropdown */
+.dropdown {
+    position: relative;
+}
+
+.filter-button {
+    background: none;
+    border: 1px solid #444;
+    border-radius: 4px;
+    padding: 6px 8px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.filter-button:hover {
+    background-color: #444;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 0px;
+    max-width: 100px;
+    background-color: rgba(15, 32, 30, 0.8); /* Semi-transparent background */
+    backdrop-filter: blur(10px); /* Blur effect for glassy look */
+    -webkit-backdrop-filter: blur(10px); /* Safari support */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border: 1px solid #393858;
+    border-radius: 4px;
+    z-index: 1000;
+    min-width: 160px;
+    
+}
+
+.dropdown-content button {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    text-align: left;
+    background: none;
+    border: none;
+    background: #0f4840d2;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.dropdown-content button:hover {
+    background-color: #444;
+    color: black;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* Date Filter */
+.date-filter-container {
+    flex: 1;
+    min-width: 150px;
+}
+
+/* Private Task Toggle */
+.private-task-toggle {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 30px;
+    height: 16px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #444;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 12px;
+    width: 12px;
+    left: 2px;
+    bottom: 2px;
+    background-color: #fff;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+input:checked + .slider {
+    background-color: #4caf50;
+}
+
+input:checked + .slider:before {
+    transform: translateX(14px);
+}
+
+/* Clear Filters Button */
+.clear-filter-button {
+    background: none;
+    border: 1px solid #444;
+    border-radius: 4px;
+    padding: 6px 8px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.clear-filter-button:hover {
+    background-color: #444;
+}
+
+/* Mobile Toggle Button */
+.mobile-toggle-button {
+    display: none;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+
+
+
+.filter-button, .clear-filter-button {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.filter-button:hover, .clear-filter-button:hover {
+    background-color: #1abc9c;
+    color: white;
+}
+
+.private-task-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    border-radius: 20px;
+    transition: 0.3s;
+}
+
+.slider:before {
+    content: "";
+    position: absolute;
+    height: 16px;
+    width: 16px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+input:checked + .slider {
+    background-color: #1abc9c;
+}
+
+input:checked + .slider:before {
+    transform: translateX(20px);
+}
+
+/* Dropdown */
+.dropdown {
+    position: relative;
+    display: inline-block;
+    
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: linear-gradient(
+        135deg,
+        rgba(127, 177, 172, 0.8), /* Start color */
+        rgba(2, 47, 38, 0.8)  /* End color */
+    );
+    border-radius: 8px;
+    color: #fff;
+    backdrop-filter: blur(12px); /* Frosted glass effect */
+    border: 1px solid rgba(255, 255, 255, 0.2); /* Subtle border */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+}
+
+.dropdown-content button {
+    display: block;
+    width: 100%;
+    padding: 8px 8px;
+    text-align: left;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 0.6px solid rgba(177, 177, 177, 0.8);
+
+}
+
+.dropdown-content button:hover {
+    background-color: #f8f9fa;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* Modal */
+
+
+#addTaskModal{
+    z-index: 1000;
+}
+
+
+
+.filter-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tab-button {
+    padding: 8px 12px;
+    border: none;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.tab-button.active {
+    background-color: #1abc9c;
+    color: white;
+}
+
+.filter-tab-content {
+    display: none;
+}
+
+.filter-tab-content.active {
+    display: block;
+}
+
+.apply-filters-button {
+    width: 100%;
+    padding: 10px;
+    background-color: #1abc9c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+    
+    .modern-button {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        background-color: #f1f1f1;
+        color: #333;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .modern-button:hover {
+        background-color: #007BFF;
+        color: #fff;
+        transform: translateY(-2px);
+    }
+    
+    .modern-button.active {
+        background-color: #007BFF;
+        color: #fff;
+    }
+    
+    /* Apply Filters Button */
+    .apply-filters-button {
+        width: 100%;
+        padding: 10px;
+        background-color: #007BFF;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .apply-filters-button:hover {
+        background-color: #0056b3;
+    }
+    
+    /* Open Filter Modal Button */
+    .open-filter-modal-button {
+        padding: 10px 20px;
+        background-color: #007BFF;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .open-filter-modal-button:hover {
+        background-color: #0056b3;  
+    }
+    /* Modal Styles */
+
+
+
+
+.modal-header {
+    
+    padding: 16px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.close-modal {
+    float: right;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.close-modal:hover {
+    color: #e74c3c;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+/* Form Group Styles */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #2c3e50;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #555;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    border-color: #1abc9c;
+    box-shadow: 0 0 5px rgba(26, 188, 156, 0.3);
+    outline: none;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Submit Button Styles */
+.submit-button {
+    width: 100%;
+    padding: 12px;
+    background-color: #1abc9c;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.submit-button:hover {
+    background-color: #16a085;
+}
+ /* Add these styles to your CSS section */
+
+
+    /* Entry Animation */
+.animate-entry {
+    animation: fadeSlideIn 1s ease forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+
+.task-action {
+    background-color: #4f46e5;
+    color: white;
+    padding: 8px 14px;
+    font-size: 14px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.task-action:hover {
+    background-color: #4338ca;
+}
+
+
+@keyframes fadeSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Glow/Pulse for Header */
+.pulse-highlight {
+    animation: pulseGlow 2.5s infinite ease-in-out;
+}
+
+@keyframes pulseGlow {
+    0% {
+        box-shadow: 0 0 0px rgba(255, 215, 0, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 12px rgba(255, 215, 0, 0.7);
+    }
+    100% {
+        box-shadow: 0 0 0px rgba(255, 215, 0, 0.4);
+    }
+}
+
+/* Stylish Card */
+.card-style {
+    background: linear-gradient(135deg, #fdfbfb, #ebedee);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Progress Bar */
+/* 🔷 Background with diagonal cross lines */
+.cross-lines-background {
+    background-image: repeating-linear-gradient(125deg, #f0fffa 0, #d3f8ee 1px, transparent 2px, transparent 7px);
+    background-color: #ffffff;
+    background-size: cover;
+    padding: 20px;
+    border-radius: 18px;
+}
+
+/* 🌟 Entry Animation */
+.animate-entry {
+    animation: fadeSlideIn 1s ease forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+@keyframes fadeSlideIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 💡 Header Glow Pulse */
+.pulse-highlight {
+    animation: pulseGlow 2.5s infinite ease-in-out;
+    padding: 10px;
+    border-radius: 12px;
+}
+
+@keyframes pulseGlow {
+    0% {
+        box-shadow: 0 0 0px rgba(0, 255, 170, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 12px rgba(0, 255, 170, 0.7);
+    }
+    100% {
+        box-shadow: 0 0 0px rgba(0, 255, 170, 0.4);
+    }
+}
+
+/* 📋 Stylish Card */
+.card-style {
+    background: linear-gradient(135deg, #f0fffc, #dff3f0);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #f2f5f9;
+    margin: 0;
+   
+}
+
+/* 🍏 iOS-style background with diagonal lines */
+.ios-background {
+    background-image: repeating-linear-gradient(125deg, #ffffff 0px, #f0fdf9 1px, transparent 2px, transparent 8px);
+    border-radius: 24px;
+    padding: 20px;
+    transition: all 0.3s ease-in-out;
+}
+
+/* 🧊 Glassmorphism effect */
+.ios-glass {
+    backdrop-filter: blur(8px);
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 16px;
+    padding: 12px 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* 🪟 Card with soft light and rounded edges */
+.ios-card {
+    background: linear-gradient(145deg, #ffffff, #f0f0f0);
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+    padding: 20px;
+}
+
+/* 📊 Smooth progress bar */
+.progress-container {
+    background-color: #e5f8f4;
+    border-radius: 20px;
+    height: 10px;
+    margin-top: 14px;
+    overflow: hidden;
+}
+
+.ios-progress {
+    background: linear-gradient(90deg, #00c6ab, #4fd1c5);
+    height: 100%;
+    transition: width 0.4s ease-in-out;
+}
+
+/* ✨ iOS animation feel */
+#active-task-container {
+    animation: fadeSlideIn 0.7s ease-out;
+}
+
+@keyframes fadeSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+    
+    
+        /* Task Grid */
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            margin-bottom: 20px; /* Reduce margin for better scrolling */
+        }
+    
+    .task-card {
+        background-color: #ffffff; /* White background */
+        border: 1px solid #ddd; /* Light border */
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+        border-radius: 8px;
+        padding: 15px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .task-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #1abc9c, #3498db);
+}
+    
+    .task-card:hover {
+        transform: translateY(-5px);
+    }
+
+     /* Special Effects for Completed Tasks */
+     .task-card.completed {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .task-card.completed::after {
+        content: "✓";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 5rem;
+        color: rgba(46, 204, 113, 0);
+        
+        opacity: 0.1;
+        z-index: 1;
+    }
+  
+
+    /* Priority Indicators Animation */
+    .high-priority-indicator {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 8px;
+        height: 8px;
+        background-color: #e74c3c;
+        border-radius: 50%;
+        animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+    }
+    
+    .task-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+       
+    }
+
+    .saturn-animation-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.planet {
+  width: 14px;
+  height: 14px;
+  background-color: #28a745;
+  border-radius: 50%;
+  z-index: 5;
+  box-shadow: 0 0 6px rgba(40, 167, 69, 0.8);
+}
+
+/* Base style for all rings */
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(17, 61, 27, 0.2); /* smooth, soft ring */
+  z-index: 1;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  box-shadow: 0 0 4px rgba(40, 167, 69, 0.3); /* soft glow */
+}
+
+/* Slightly offset each ring outward */
+.ring1 {
+  width: 30px;
+  height: 30px;
+  animation: rotate-ring1 4s linear infinite;
+}
+
+.ring2 {
+  width: 38px;
+  height: 38px;
+  animation: rotate-ring2 6s linear infinite reverse;
+}
+
+.ring3 {
+  width: 46px;
+  height: 46px;
+  animation: rotate-ring3 8s linear infinite;
+}
+
+@keyframes rotate-ring1 {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg);  }
+}
+
+@keyframes rotate-ring2 {
+    0% { transform: rotate(0deg); transform: scale(1);}
+  50% { transform: rotate(360deg); transform: scale(1.2);}
+  100% { transform: rotate(360deg); transform: scale(1);}
+}
+
+@keyframes rotate-ring3 {
+  0% { transform: rotate(0deg); transform: scale(1);}
+  50% { transform: rotate(360deg); transform: scale(1.2);}
+  100% { transform: rotate(360deg); transform: scale(1);}
+}
+
+
+.pinned-task-ring {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.pinned-dot {
+  width: 10px;
+  height: 10px;
+  background-color: gold;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.8);
+  position: relative;
+  z-index: 2;
+}
+
+.yellow-ring {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgb(44, 44, 26);
+  border-radius: 50%;
+  position: absolute;
+  z-index: 1;
+  animation: pulse-ring 1.5s infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+}
+
+
+
+
+
+    
+    .task-title {
+    font-size: 18px;
+    color: #2c3e50; /* Dark text for task title */
+    white-space: nowrap;
+    overflow-y: hidden;
+    overflow-x: hidden; /* Hide scrollbar by default */
+    padding-bottom: 8px;
+    max-width: 78%;
+}
+
+/* Show scrollbar on hover */
+.task-title:hover {
+    overflow-x: auto; /* Enable horizontal scroll on hover */
+}
+
+/* Custom scrollbar (Optional) */
+.task-title::-webkit-scrollbar {
+    height: 5px; /* Adjust scrollbar height */
+}
+
+.task-title::-webkit-scrollbar-thumb {
+    background-color: #888; /* Scrollbar color */
+    border-radius: 5px;
+}
+
+.task-title::-webkit-scrollbar-thumb:hover {
+    background-color: #555; /* Darker scrollbar on hover */
+}
+
+    
+    .task-priority {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+        white-space: nowrap;
+        background-color: transparent 
+        color: #555; /* Darker text */
+        z-index: 10;
+    }
+    
+    .task-body {
+        margin-bottom: 10px;
+        flex-grow: 1;
+        overflow-y: auto;
+    }
+    
+    .task-body p {
+        margin: 5px 0;
+        font-size: 14px;
+        color: #555; /* Darker text for task details */
+    }
+    
+    .suggested-users-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        padding: 6px;
+        background-color: transparent; /* Accent color for button */
+        border:1px solid rgba(93, 142, 135, 0.933);
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 14px;
+        margin-top: 10px;
+      
+    }
+    
+    .suggested-users-button:hover {
+        background-color: transparent; 
+    }
+    
+    
+    
+    .modal-content {
+        background-color: #fff;
+   
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        position: relative;
+        animation: modalFadeIn 0.3s ease;
+        max-height: 90vh; /* Limit modal height to 90% of the viewport height */
+        overflow-y: auto; /* Enable scrolling for the modal content */
+       
+    }
+    
+    /* Chat Modal Styles */
+    
+    
+    .chat-item {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+    }
+    
+    .chat-item a {
+        text-decoration: none;
+        color: #2c3e50;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .chat-time {
+        font-size: 12px;
+        color: #777;
+    }
+    
+    .filter-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    @keyframes modalFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .close-modal {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 24px;
+        cursor: pointer;
+        color: #666;
+        transition: color 0.3s ease;
+    }
+    
+    .close-modal:hover {
+        color: #333;
+    }
+    
+    .modal-content h3 {
+        margin-top: 0;
+        font-size: 22px;
+        color: #2c3e50;
+     
+    }
+    
+    .modal-content p {
+        margin-bottom: 15px;
+        font-size: 16px;
+        color: #555;
+    }
+    
+    .modal-content label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        font-size: 14px;
+        color: #333;
+    }
+    
+    .modal-content input[type="text"],
+    .modal-content input[type="file"],
+    .modal-content textarea,
+    .modal-content select {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        color: #333;
+        background-color: #f9f9f9;
+        transition: border-color 0.3s ease;
+    }
+    
+    .modal-content input[type="text"]:focus,
+    .modal-content input[type="file"]:focus,
+    .modal-content textarea:focus,
+    .modal-content select:focus {
+        border-color: #3498db;
+        outline: none;
+    }
+    
+    .modal-content textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    .modal-content .submit-button {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #3498db;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    
+    .modal-content .submit-button:hover {
+        background-color: #2980b9;
+    }
+    
+    .modal-content .skip-sharing {
+        margin-bottom: 15px;
+    }
+    
+    .modal-content .skip-sharing label {
+        font-size: 14px;
+        color: #555;
+    }
+    
+    .modal-content .skip-sharing input[type="checkbox"] {
+        margin-right: 8px;
+    }
+    
+    .apply-filters-button {
+        width: 100%;
+        padding: 10px;
+        background-color: #007BFF;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .apply-filters-button:hover {
+        background-color: #0056b3;
+    }
+    
+    .task-footer {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+        overflow-y: auto;
+    
+    }
+    
+    .task-action {
+        padding: 6px 12px;
+        background-color: #f8f9fa; /* Light background for buttons */
+        color: #555; /* Darker text */
+        border: 1px solid #ddd; /* Light border */
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+        flex-grow: 1;
+        text-align: center;
+    }
+    
+    .task-action:hover {
+        background-color: #1abc9c; /* Accent color on hover */
+        color: white;
+    }
+    
+    .badge-danger, .badge-warning {
+    
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .badge-danger {
+        background-color: #e74c3c;
+        color: #fff;
+    }
+    
+    .badge-warning {
+        background-color: #f39c12;
+        color: #fff;
+    }
+    
+    
+    
+    /* View Task Dependencies Modal Styles */
+    #viewTaskDependencies {
+        display: none; /* Hidden by default */
+        position: fixed; /* Position relative to the viewport */
+        top: 0;
+        left: 0;
+        width: 100%; /* Full width */
+        height: 100%; /* Full height */
+        background-color: rgba(0, 0, 0, 0.5);
+        justify-content: center; /* Center horizontally */
+        align-items: center; /* Center vertically */
+        z-index: 1000; /* Ensure it's on top of other elements */
+    }
+    
+    #viewTaskDependencies .modal-content {
+        background-color: #ffffff;
+        color: rgb(0, 0, 0);
+        padding: 20px;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 500px; /* Adjust the maximum width as needed */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Add a shadow for better visibility */
+    }
+    
+    /* Floating Add Task Button */
+    /* Floating Add Task Button */
+    .floating-add-task-button {
+        position: fixed;
+        bottom: 0;
+        right: 20px;
+        width: 60px;
+        height: 60px;
+        background-color: #1abc9c; /* Accent color */
+        color: white;
+        border: none;
+        border-radius: 50%;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 700; /* Ensure it's above other content */
+        transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+    
+    .floating-add-task-button:hover {
+        background-color: #16a085; /* Darker accent color on hover */
+    
+    }
+    
+    /* Wave Animation */
+    @keyframes wave {
+        0% {
+            box-shadow: 0 0 0 0 rgba(26, 188, 156, 0.4);
+        }
+        100% {
+            box-shadow: 0 0 0 20px rgba(26, 188, 156, 0);
+        }
+    }
+    
+    .floating-add-task-button.wave {
+        animation: wave 1.5s infinite; /* Continuous wave animation */
+    }
+
+    /* Modal backdrop for better visibility */
+
+/* Close Button */
+.btn-close {
+    padding: 0.5rem;
+    background-color: #f1f1f1;
+    border-radius: 50%;
+    transition: background-color 0.3s ease;
+}
+
+.btn-close:hover {
+    background-color: #e0e0e0;
+}
+
+
+/* Modal Footer */
+
+/* Suggestions List Styling */
+#suggestionsList {
+    list-style-type: none;
+    padding: 0;
+}
+
+#suggestionsList li {
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    transition: background-color 0.3s ease;
+    cursor: pointer;
+}
+
+#suggestionsList li:hover {
+    background-color: #e2e6ea;
+}
+
+
+.btn-primary:hover {
+    background-color: #cecece;
+}
+
+/* Secondary Button Styling */
+.btn-secondary {
+    border-radius: 8px;
+}
+
+
+    .modal-header button {
+        background-color: #1abc9c;
+        color: #fff;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .modal-header button:hover {
+        background-color: #1abc9c;
+    }
+
+    /* Modal Body Styling */
+    .modal-body {
+        padding: 1.5rem;
+        background-color: #fff;
+    }
+
+    /* Form Styling */
+    #interestGoalForm {
+        padding: 1rem;
+        background-color: #f1f3f5;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+    }
+
+    #formFields .mb-3 {
+        margin-bottom: 1.2rem;
+    }
+
+    .form-control {
+        padding: 0.75rem;
+        border-radius: 6px;
+        border: 1px solid #ced4da;
+    }
+
+    .form-control:focus {
+        border-color: #80bdff;
+        outline: none;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .btn-primary {
+        padding: 10px 18px;
+        border-radius: 6px;
+        background-color: #ffffff;
+        border: none;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background-color: #0056b3;
+    }
+
+    /* Suggestions Section Styling */
+   
+
+    /* Loader Styling */
+    #loader {
+        margin-top: 1rem;
+    }
+
+    .spinner-border {
+        width: 100%;
+        height: 3rem;
+        border-width: 0.4em;
+    }
+
+    /* Modal Footer Styling */
+    .modal-footer {
+        background-color: #f8f9fa;
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #dee2e6;
+    }
+
+    .btn-secondary {
+        padding: 8px 16px;
+        border-radius: 6px;
+        background-color: #6c757d;
+        border: none;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+
+    #interestGoalForm{
+       margin-bottom: 32px; 
+    }
+
+    #taskSuggestionsModal   .modal{
+        height: 60%;
+}
+    /* Modal Styling */
+#taskSuggestionsModal .modal-content {
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    background-color: #ffffff;
+    padding: 0px;
+    border: none;
+    height: 60%;
+   
+
+}
+
+/* Modal Header */
+#taskSuggestionsModal .modal-header {
+    border-bottom: 1px solid #e9ecef;
+    padding: 16px 20px;
+    background-color: #f8f9fa;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+}
+
+#taskSuggestionsModal .modal-header button {
+    background-color: #1abc9c;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+#taskSuggestionsModal .modal-header button:hover {
+    background-color: #16a085;
+}
+
+/* Modal Body */
+#taskSuggestionsModal .modal-body {
+    padding: 20px;
+    background-color: #ffffff;
+}
+
+/* Form Styling */
+#interestGoalForm {
+    padding: 16px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    margin-bottom: 20px;
+}
+
+#interestGoalForm .mb-3 {
+    margin-bottom: 16px;
+}
+
+#interestGoalForm .form-control {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+
+#interestGoalForm .form-control:focus {
+    border-color: #1abc9c;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(26, 188, 156, 0.2);
+}
+
+#interestGoalForm label {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 8px;
+    display: block;
+}
+
+#interestGoalForm button {
+    background-color: #1abc9c;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    width: 100%;
+}
+
+#interestGoalForm button:hover {
+    background-color: #16a085;
+}
+
+/* Suggestions List Styling */
+#suggestionsList {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+#suggestionsList li {
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    transition: background-color 0.3s ease;
+    cursor: pointer;
+    display: flex;
+}
+
+#suggestionsList li:hover {
+    background-color: #e2e6ea;
+}
+
+/* Loader Styling */
+#loader {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 20px 0;
+}
+
+.spinner-border {
+    width: 100%;
+    height: 2rem;
+    border-width: 0.2em;
+    color: #1abc9c;
+}
+
+/* Modal Footer */
+#taskSuggestionsModal .modal-footer {
+    border-top: 1px solid #e9ecef;
+    padding: 16px 20px;
+    background-color: #f8f9fa;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+}
+
+#taskSuggestionsModal .modal-footer .btn-secondary {
+    background-color: #6c757d;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+#taskSuggestionsModal .modal-footer .btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.getSuggestionButton{
+          
+                border: 1px solid rgb(96, 92, 92);
+            }
+
+.add-task-btn{
+    margin-left: 32px;
+    height: 32px;
+}
+#viewTaskDependencies{
+    position: absolute;
+}
+#viewTaskDependencies .loader {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #3498db;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+
+#dailyTaskModal{
+    display: flex;
+}
+
+/* Add to your existing CSS */
+#dailyTaskModal .modal-content {
+    max-width: 500px;
+    background-color: #f8f9fa;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+#dailyTaskModal .modal-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+#dailyTaskModal .modal-footer {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+#dailyTaskModal .loader {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #1abc9c;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 20px auto;
+}
+
+
+
+/* Animation */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+    }
+    70% {
+        transform: scale(1.4);
+        box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+    }
+}
+
+
+
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+
+/* Add to your existing CSS */
+.subtasks-container {
+    margin-top: 20px;
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+}
+
+.subtasks-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0 0;
+}
+
+.subtask-item {
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.subtask-item label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    width: 100%;
+}
+
+.subtask-item input[type="checkbox"] {
+    margin-right: 10px;
+}
+
+.subtask-item.completed span {
+    text-decoration: line-through;
+    color: #888;
+}
+
+.subtask-item small {
+    margin-left: auto;
+    color: #666;
+    font-size: 0.8em;
+}
+
+.cross-lines-background {
+    background-image: 
+        repeating-linear-gradient(125deg, #f6ffffb4 0, #d3f8ee 1px, transparent 2px, transparent 7px);
+    background-color: #ffffff;
+    background-size: cover;
+}
+
+.microtask-item{
+    display: flex;
+    
+    
+}
+.microtask-item label{
+    width: 10px;
+    margin-right: 4px   ;
+}
+
+#addTaskBtn {
+    /* Modern teal color scheme */
+    color: white;
+    background-color: #16a085;       /* Your chosen teal */
+    padding: 14px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 2px 5px rgba(22, 160, 133, 0.3); /* Matching shadow */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;                        /* For icon + text spacing */
+}
+
+/* Hover: Darker teal + slight lift */
+#addTaskBtn:hover {
+    background-color: #138d75;       /* Darker shade */
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(22, 160, 133, 0.3);
+}
+
+/* Active: Deeper press effect */
+#addTaskBtn:active {
+    background-color: #0e7c68;
+    transform: translateY(0);
+    box-shadow: 0 1px 3px rgba(22, 160, 133, 0.3);
+}
+
+/* Focus: Accessibility outline */
+#addTaskBtn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(22, 160, 133, 0.4);
+}
+
+/* Optional: Add a "+" icon */
+#addTaskBtn::before {
+    content: "+";
+    font-size: 18px;
+    font-weight: bold;
+}
+
+
+    
+    /* Mobile Responsiveness */
+    @media (max-width: 768px) {
+
+
+
+
+    
+        .main-content {
+                overflow-y: auto; /* Enable scrolling on mobile */
+                height: calc(100vh - 100px); /* Adjust height for mobile header */
+                padding-bottom: 80px; /* Add padding for floating button */
+            }
+            
+
+            .getSuggestionButton{
+                margin-right: 56px;
+                border: 1px solid rgb(190 190 190);
+                ;
+            }
+
+           
+
+            
+    
+            .task-grid {
+                grid-template-columns: 1fr; /* Single column layout on mobile */
+                margin-bottom: 10px; /* Reduce margin for better scrolling */
+            }
+        
+
+            .task-title {
+    font-size: 18px;
+    color: #2c3e50; /* Dark text for task title */
+    white-space: nowrap;
+    overflow-y: hidden;
+    overflow-x: scroll; /* Hide scrollbar by default */
+    padding-bottom: 8px;
+    max-width: 78%;
+}
+    
+            .mobile-bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 8px; /* Height of the bottom bar */
+            background-color: #1abc9c; /* Background color of the bar */
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1); /* Shadow at the top */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999; /* Ensure it's below the FAB */
+        }
+    
+    
+    
+    
+            .floating-add-task-button {
+                position: fixed;
+            bottom: 0; /* Attach to the bottom of the screen */
+            left: 50%;
+            transform: translateX(-50%); /* Center the button horizontally */
+            width: 72px; /* Wider button for mobile */
+            height: 50px; /* Half-circle shape */
+            border-radius: 25px 25px 0 0; /* Rounded top, flat bottom */
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.2); /* Shadow at the top */
+       
+        }
+    
+        
+        /* U-Shape Effect */
+        .mobile-bottom-bar::before,
+        .mobile-bottom-bar::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 50%;
+            height: 10px; /* Height of the U-shape */
+            background-color: #1abc9c; /* Same as the bar */
+            z-index: -1; /* Place behind the FAB */
+        }
+    
+        .mobile-bottom-bar::before {
+            left: 0;
+            border-top-right-radius: 30px; /* Curve to create the U-shape */
+        }
+    
+        .mobile-bottom-bar::after {
+            right: 0;
+            border-top-left-radius: 30px; /* Curve to create the U-shape */
+        }
+    
+    
+        .floating-add-task-button .plus-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* Center the plus icon */
+        }
+    
+        /* Wave effect for mobile */
+        /* .floating-add-task-button::before,
+        .floating-add-task-button::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 10px; 
+            height: 20px; 
+            background-color:#1abc9c;
+            border: 2px solid #1abc9c;
+            z-index: -1; 
+        } */
+    
+        .floating-add-task-button::before {
+            left: -10px; /* Position to the left of the button */
+            border-top-right-radius: 20px; /* Curve to create the U-shape */
+            border-bottom: none;
+        }
+    /* 
+        .floating-add-task-button::after {
+            right: -10px; 
+            border-top-left-radius: 0px; 
+            border-bottom: none;
+        } */
+    
+        @keyframes mobileWave {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+    
+        .sidebar-toggle {
+            display: block; /* Show toggle button on mobile */
+        }
+    
+    
+        .header {
+            margin-top: 16px;
+            align-items: flex-start;
+            margin-bottom: 0;
+           
+           
+        }
+    
+        .header-actions {
+            flex: end;
+            align-items: center;
+            justify-content: space-between;
+            position: absolute;
+            right:24px ;
+           
+        }
+    
+        .search-bar {
+            width: 60%;
+            height: 80%;
+        }
+    
+        .task-grid {
+            grid-template-columns: 1fr; /* Single column layout on mobile */
+            overflow-y: hidden;
+            margin-bottom: 10px;
+            
+        }
+    
+        .header {
+        
+        align-items: flex-start;
+        padding: 10px;
+    }
+
+    .header-actions {
+        flex-direction: column; /* Stack header actions vertically */
+        gap: 10px;
+        
+    }
+
+    .search-bar {
+        width: 100%; /* Full width for search bar */
+    }
+
+    .filter-button, .clear-filter-button {
+        
+        border: 1px solid black;
+    }
+    .filter-button{
+        padding: 2px 8px;
+    }
+    .clear-filter-button{
+        width: 6    0%;
+        padding: 8px;
+    }
+
+    /* Adjust task grid for mobile */
+    .task-grid {
+        grid-template-columns: 1fr; /* Single column layout for tasks */
+        gap: 10px;
+        padding: 10px;
+    }
+
+    /* Adjust task card for mobile */
+    .task-card {
+        padding: 10px;
+    }
+
+    .task-title {
+        font-size: 16px; /* Smaller font size for task titles */
+    }
+
+    .task-priority {
+        font-size: 10px; /* Smaller font size for priority */
+    }
+
+    /* Adjust modal for mobile */
+    .modal-content {
+        width: 95%; /* Full width for modals */
+      
+    }
+
+    /* Adjust shutter container for mobile */
+    .shutter-container.expanded {
+        height: 150px; /* Smaller height for mobile */
+    }
+
+    /* Adjust floating add task button for mobile */
+    .floating-add-task-button {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+        bottom: 8px;
+        right: 10px;
+    }
+    .mobile-toggle-button {
+        display: block;
+    }
+
+    .header-actions-container {
+        margin-top: 16px;
+    display: none;
+    grid-template-columns: repeat(3, 1fr); /* Two columns */
+    gap: 8px;
+    width: 100%;
+    padding: 8px;
+    
+    border-radius: 8px; /* Rounded corners */
+    color: black;
+    backdrop-filter: blur(100px); /* Blur effect for glassy look */
+    -webkit-backdrop-filter: blur(10px); /* Safari support */
+    border: 1px solid rgba(255, 255, 255, 0.2); /* Subtle border for depth */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Soft shadow for elevation */
+}
+
+    .header-actions-container.active {
+        display: grid; /* Show as grid when toggled */
+    }
+
+    .search-container, .date-filter-container {
+        grid-column: span 2; /* Make search and date filter span full width */
+    }
+
+    .private-task-toggle, .clear-filter-button, .dropdown {
+        grid-column: span 1; /* Each takes one column */
+    }
+    /* Adjust task footer buttons for mobile */
+    .task-footer {
+        flex-direction: column; /* Stack buttons vertically */
+        gap: 5px;
+    }
+
+    .task-action {
+        width: 100%; /* Full width for buttons */
+    }
+    .getSuggestionButton:hover{
+                background-color: #aaaaaa;
+            }
+    }
+
+    </style>
+<div class="dashboard-container">
+    <!-- Button to toggle the shutter -->
+
+    {% include 'task/home/components/shutter.html' %}
+    {% include 'task/home/components/active_task.html' %}
+
+    
+   
+    <!-- Container for the "Tasks Due Soon" list -->
+
+ 
+    
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+       
+              {% include 'task/home/components/daily_Schedule.html' %}   
+        {% include 'task/home/components/header.html' %}
+
+        {% include 'task/home/components/task_grid.html' %}
+
+        <!-- Task List -->
+       
+           
+
+<!-- Modals -->
+<!-- Add Task Modal -->
+<!-- Add Task Modal -->
+
+
+
+<!-- Modal -->
+<div class="modal fade" id="taskSuggestionsModal" tabindex="-1" aria-labelledby="taskSuggestionsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        
+        <div class="modal-content" id="modalContent">
+           
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <button class="" id="editInterestGoalsTitle" style="cursor: pointer;" onclick="toggleInterestGoalForm()">
+                    Edit Interests and Goals
+                </button>
+            </div>
+
+           
+
+            <!-- Form Section -->
+            <div class="modal-body">
+                <form id="interestGoalForm" style="display: none;">
+                    {% csrf_token %}
+                    <div id="formFields"></div> <!-- Form fields will be injected here -->
+                    <button type="button" class="btn btn-primary" onclick="submitInterestGoalForm()" id="submitButton">
+                        <span id="buttonText">Submit</span>
+                        <span id="buttonLoader" class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display: none;"></span>
+                    </button>
+                </form>
+
+              
+
+                <!-- Suggestions Section -->
+                <h2 class="modal-title">Task Suggestions</h2>
+                <div id="loader" style="display: none; text-align: center;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+                <ul id="suggestionsList"></ul>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Trigger Button -->
+
+
+
+
+
+
+{% include 'task/home/components/modals/daily_task_modal.html' %}
+{% include 'task/home/components/modals/detail_task_modal.html' %}
+
+
+
+
+
+ 
+
+
+<script>
+    // Initialize Flatpickr for the due date field in the Add Task modal
+    flatpickr("#due-date", {
+        dateFormat: "Y-m-d", // Format to match your task due dates
+        defaultDate: "today", // Set default date to today
+    });
+</script>
+
+
+
+
+<!-- View Task Dependencies Modal -->
+<div id="viewTaskDependencies" style="display: none;">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeViewDependencyModal()">&times;</span>
+        <h3>🔗 Task Dependencies</h3>
+        
+        <!-- Loader -->
+        <div id="loader" class="loader" style="display: none;"></div>
+
+        <div class="task-dependencies">
+            <h4>📌 Current Dependencies</h4>
+            <ul id="dependency-list" class="dependency-list">
+                Loading
+                <li class="no-dependencies">No dependencies set for this task.</li>
+            </ul>
+        </div>
+
+
+
+        <form method="POST" id="update-dependencies-form" class="dependency-form">
+            {% csrf_token %}
+            <h4>🔄 Update Dependencies</h4>
+            <select id="dependency-select" name="dependencies" multiple class="dependency-select"></select>
+            <button type="submit" class="submit-button">🔄 Update Dependencies</button>
+        </form>
+    </div>
+</div>
+
+
+<!-- Share Task Modals -->
+{% for task_data in tasks_with_suggestions %}
+<div id="shareTaskModal-{{ task_data.task.id }}" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModalShareTaskModal({{ task_data.task.id }})">&times;</span>
+        <div class="modal-header">
+            <h3>📤 Share Your Task Completion</h3>
+        <p>Would you like to share how you completed this task?</p>
+        </div>
+        <form class="modal-body" method="post" enctype="multipart/form-data" action="{% url 'complete_task' task_data.task.id %}"  onsubmit="completeChallenge('task')" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label for="completion_details">📝 How did you complete the task?</label>
+            <textarea name="completion_details" id="completion_details" rows="4"></textarea>
+            <label for="uploaded_image">🖼️ Upload Image (optional):</label>
+            <input type="file" name="uploaded_image" id="uploaded_image" accept="image/*">
+            <label for="uploaded_file">📁 Upload Video/File (optional):</label>
+            <input type="file" name="uploaded_file" id="uploaded_file" accept="video/*,.pdf,.doc,.docx">
+            {% if task_data.task.task_partner %}
+            <div class="partner-feedback">
+                <h4>⭐ Rate and Comment on the Task Partner</h4>
+                <label for="partner_rating">🌟 Rating (1-5):</label>
+                <input type="number" name="partner_rating" id="partner_rating" min="1" max="5" required>
+                <label for="partner_comment">💬 Comment:</label>
+                <textarea name="partner_comment" id="partner_comment" rows="3"></textarea>
+            </div>
+            {% endif %}
+            <div class="skip-sharing">
+                <label>
+                    <input type="checkbox" name="skip_sharing" id="skip_sharing">
+                    🙈 I do not want to share my completion details.
+                </label>
+            </div>
+            <button type="submit" class="submit-button">📤 Submit</button>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Filter Modal -->
+<div id="filterModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeFilterModal()">&times;</span>
+        <h3>Filters</h3>
+
+        <!-- Sorting Options -->
+        <div class="filter-group">
+            <h4>Sort By:</h4>
+            <div class="filter-options">
+                <select id="sort-by" class="modern-select" onchange="applySorting()">
+                    <option value="title">Title</option>
+                    <option value="due_date">Due Date</option>
+                    <option value="priority">Priority</option>
+                    <option value="status">Status</option>
+                </select>
+                <select id="sort-order" class="modern-select" onchange="applySorting()">
+                    <option value="asc">Ascending</option>
+                    <option value="desc">Descending</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Status Filters -->
+        <div class="filter-group">
+            <h4>Filter by Status :</h4>
+            <div class="filter-buttons">
+                <button onclick="filterTasks('all', 'all')"  class="modern-button">All</button>
+                <button onclick="filterTasks('pending', 'all')" class="modern-button">Pending</button>
+                <button onclick="filterTasks('in_progress', 'all')" class="modern-button">In Progress</button>
+                <button onclick="filterTasks('completed', 'all')" class="modern-button">Completed</button>
+                <button onclick="filterTasks('archived', 'all')" class="modern-button">Archived</button>  
+            </div>
+        </div>
+        
+
+        <!-- Priority Filters -->
+        <div class="filter-group">
+            <h4>Filter by Priority:</h4>
+            <div class="filter-buttons">
+                <button onclick="filterTasks('all', 'all')" class="modern-button">All</button>
+                <button onclick="filterTasks('all', 'low')" class="modern-button">Low</button>
+                <button onclick="filterTasks('all', 'medium')" class="modern-button">Medium</button>
+                <button onclick="filterTasks('all', 'high')" class="modern-button">High</button>
+                <button onclick="filterTasks('all', 'critical')" class="modern-button">Critical</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="instructionModal" class="modal" style="display:none;">
+
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="close-modal" onclick="closeInstructionModal()">&times;</span>
+        <h2>📋 AI Instructions</h2>
+        </div>
+        
+        <div id="instructionContent">Loading...</div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.4.0/dist/confetti.browser.min.js"></script>
+
+<script>
+function loadActiveTask() {
+    const dailyTaskContent = document.getElementById('dailyTaskContent');
+    const activeTaskContainer = document.getElementById('active-task-details');
+
+    dailyTaskContent.innerHTML = '<div class="loader"></div>';
+
+    fetch('/tasks/get-active-task/', {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (!data.task) {
+            dailyTaskContent.innerHTML = `
+                <div class="no-active-task">
+                    <p>You don't have any active tasks right now.</p>
+                    <button class="task-action" onclick="closeActiveTaskModal()">Close</button>
+                </div>
+            `;
+            activeTaskContainer.innerHTML = '<p>No active task currently</p>';
+            document.getElementById('active-task-progress').style.width = '0%';
+            return;
+        }
+
+        const task = data.task;
+        let subtasksHtml = '';
+
+        if (task.subtasks && task.subtasks.length > 0) {
+            subtasksHtml = `
+                <div class="subtasks-container">
+                    <h5>📋 Subtasks / Microtasks</h5>
+                    <ul class="subtasks-list">
+                        ${task.subtasks.map(subtask => `
+                            <li class="subtask-item ${subtask.is_completed ? 'completed' : ''}">
+                                <label>
+                                    <input type="checkbox" 
+                                           ${subtask.is_completed ? 'checked' : ''}
+                                           onchange="toggleSubtaskCompletion(${subtask.id}, this)">
+                                    <span>${subtask.title}</span>
+                                </label>
+                                <ul class="microtasks-list">
+                                    ${
+                                        (subtask.microtasks && subtask.microtasks.length > 0)
+                                            ? subtask.microtasks.map(microtask => `
+                                                <li class="microtask-item ${microtask.is_completed ? 'completed' : ''}">
+                                                    <label>
+                                                        <input type="checkbox"
+                                                               ${microtask.is_completed ? 'checked' : ''}
+                                                               onchange="toggleMicrotaskCompletion(${microtask.id}, this)"
+                                                               onclick="event.stopPropagation();">
+                                                    </label>
+                                                    <span onclick="openInstructionModal(${microtask.id})">${microtask.title}</span>
+                                                </li>
+                                            `).join('')
+                                            : `
+                                                <li class="no-microtasks">
+        <p>No microtasks yet. 🤖</p>
+        <button class="task-action" onclick="generateAIMicrotasks(${task.id}, ${subtask.id})">
+            Generate Microtasks
+        </button>
+    </li>
+                                            `
+                                    }
+                                </ul>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+        } else {
+            subtasksHtml = `
+                <div class="no-subtasks">
+                    <p>No subtasks yet. 🤖</p>
+                    <button class="task-action" onclick="generateAISubtasks(${task.id})">🤖 Generate AI Subtasks</button>
+                </div>
+            `;
+        }
+
+        // Progress bar logic
+        const totalSubtasks = task.subtasks ? task.subtasks.length : 0;
+        const completedSubtasks = task.subtasks ? task.subtasks.filter(sub => sub.is_completed).length : 0;
+        const progress = totalSubtasks > 0 ? (completedSubtasks / totalSubtasks) * 100 : 0;
+
+        activeTaskContainer.innerHTML = `
+            <h4>${task.title}</h4>
+            <p>${task.description || 'No description'}</p>
+            <small>${completedSubtasks}/${totalSubtasks} subtasks completed</small>
+        `;
+        document.getElementById('active-task-progress').style.width = `${progress}%`;
+
+        dailyTaskContent.innerHTML = `
+            <div class="active-task-header">
+                <h4>🌟 Your Active Task</h4>
+            
+            </div>
+            <div class="active-task-content">
+                <h3>${task.title}</h3>
+                <p>${task.description || 'No description provided.'}</p>
+                <div class="task-meta">
+                    <span class="priority-badge ${task.priority}">
+                        Priority: ${task.get_priority_display}
+                    </span>
+                    <span class="due-date">
+                        Due: ${new Date(task.due_date).toLocaleString()}
+                    </span>
+                </div>
+                ${subtasksHtml}
+                <input type="hidden" id="activeTaskId" value="${task.id}">
+            </div>
+        `;
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        dailyTaskContent.innerHTML = '<p>Error loading active task.</p>';
+    });
+}
+
+function generateAISubtasks(taskId) {
+    const contentEl = document.getElementById('detailTaskContent');
+    const modalEl = document.getElementById('detailTaskModal');
+
+    modalEl.style.display = 'flex';
+
+    // Initial layout with loader
+    contentEl.innerHTML = `
+        <div class="active-task-header">
+            <h4>🌟 AI Subtask Suggestions</h4>
+        </div>
+        <div class="active-task-content">
+            <p>We're generating subtasks using AI...</p>
+
+            <div id="aiInsightBar" style="display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:10px;margin-top:12px;">
+                <div style="background:#f5f7ff;border:1px solid #dce3ff;border-radius:10px;padding:10px;">
+                    <small>Quality</small>
+                    <div id="aiQualityScore" style="font-weight:700;">-</div>
+                </div>
+                <div style="background:#f2fff8;border:1px solid #cceede;border-radius:10px;padding:10px;">
+                    <small>Latency</small>
+                    <div id="aiLatency" style="font-weight:700;">-</div>
+                </div>
+                <div style="background:#fff9f2;border:1px solid #f1dfc6;border-radius:10px;padding:10px;">
+                    <small>Fallback</small>
+                    <div id="aiFallback" style="font-weight:700;">-</div>
+                </div>
+            </div>
+
+            <div id="subtasksSection" style="margin-top: 20px;">
+                <div class="loader" style="margin: 20px auto;"></div>
+                <p style="text-align: center;">Generating subtasks...</p>
+            </div>
+
+            <div id="aiAdvancedSection" style="margin-top:16px;"></div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="task-action" onclick="generateAISubtasksAsync(${taskId})">Async Generate</button>
+                <button class="task-action" onclick="loadProgressInsights(${taskId})">Progress Insights</button>
+                <button class="task-action" onclick="loadStudyPlan(${taskId})">Study Plan</button>
+                <button class="task-action" onclick="closeDetailTaskModal()">Close</button>
+            </div>
+        </div>
+    `;
+
+    // Fetch subtasks
+    fetch(`/api/tasks/${taskId}/subtasks/ai_suggestions/`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken(),
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const sectionEl = document.getElementById('subtasksSection');
+        const subtasks = Array.isArray(data?.subtasks)
+            ? data.subtasks
+            : (Array.isArray(data?.task) ? data.task : []);
+
+        if (data && data.success) {
+            document.getElementById('aiQualityScore').textContent = `${data.quality_score || 0}%`;
+            document.getElementById('aiLatency').textContent = `${data.latency_ms || 0} ms`;
+            document.getElementById('aiFallback').textContent = data.explainability?.used_fallback ? 'Yes' : 'No';
+
+            if (subtasks.length === 0) {
+                sectionEl.innerHTML = `<p>No subtasks found. Try again in a moment.</p>`;
+                return;
+            }
+
+            const subtasksHtml = subtasks.map((subtask, index) => `
+                <li class="subtask-item">
+                    <label>
+                        <input type="checkbox" id="subtask-${subtask.id}" onchange="toggleSubtaskCompletion(${subtask.id}, this)" />
+                        <span>${subtask.title}</span>
+                    </label>
+                    <ul class="microtasks-list">
+                        <li class="no-microtasks">
+                            <button class="task-action" onclick="generateAIMicrotasks(${taskId}, ${subtask.id}, this)">
+                                Generate Microtasks
+                            </button>
+                        </li>
+                    </ul>
+                </li>
+            `).join('');
+
+            sectionEl.innerHTML = `
+                <h5>📋 Generated Subtasks</h5>
+                <p style="margin-bottom: 10px; color: #666;">${data.message || ''}</p>
+                <ul class="subtasks-list">
+                    ${subtasksHtml}
+                </ul>
+            `;
+
+            const advancedEl = document.getElementById('aiAdvancedSection');
+            advancedEl.innerHTML = `
+                <div style="border:1px solid #e5e7eb;border-radius:10px;padding:10px;background:#fcfcfd;">
+                    <h6 style="margin:0 0 6px 0;">AI Explainability</h6>
+                    <p style="margin:0;font-size:12px;color:#4b5563;">Context-aware: ${data.explainability?.context_aware ? 'On' : 'Off'} | Cache: ${data.explainability?.used_cache ? 'Hit' : 'Miss'} | Retries: ${data.explainability?.retries ?? 0}</p>
+                </div>
+            `;
+        } else {
+            sectionEl.innerHTML = `<p style="color: red;">❌ Failed to generate subtasks.</p>`;
+        }
+    })
+    .catch(error => {
+        console.error('Error generating subtasks:', error);
+        const sectionEl = document.getElementById('subtasksSection');
+        sectionEl.innerHTML = `<p style="color: red;">⚠️ Something went wrong.</p>`;
+    });
+}
+
+
+
+
+
+
+
+
+function generateAIMicrotasks(taskId, subtaskId, triggerButton = null) {
+    const subtaskEl = triggerButton
+        ? triggerButton.closest('.subtask-item')
+        : document.getElementById(`subtask-${subtaskId}`)?.closest('.subtask-item');
+    const microtaskList = subtaskEl?.querySelector('.microtasks-list');
+
+    if (!microtaskList) return;
+
+    // Show loading spinner while microtasks are being fetched
+    microtaskList.innerHTML = `
+        <li class="no-microtasks">
+            <div class="loader"></div>
+            <p style="text-align:center;">Generating microtasks using AI...</p>
+        </li>
+    `;
+
+    fetch(`/api/tasks/${subtaskId}/microtasks/ai_suggestions/`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken(),
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Failed to fetch AI microtasks');
+        }
+        return response.json();
+    })
+    .then(data => {
+        const generatedItems = data.generated_microtask_items || {};
+        if (!generatedItems || Object.keys(generatedItems).length === 0) {
+            microtaskList.innerHTML = `<li class="no-microtasks"><p>❌ No microtasks returned from AI.</p></li>`;
+            return;
+        }
+
+        let html = '';
+
+        Object.entries(generatedItems).forEach(([subtaskTitle, microtasks]) => {
+            const validMicrotasks = microtasks.filter(m => m && m.title);
+
+            if (validMicrotasks.length > 0) {
+                html += `
+                    <li class="microtask-item">
+                        <span class="microtask-heading">${subtaskTitle}</span>
+                        <ul class="microtask-sublist">
+                            ${validMicrotasks.map((microtask, idx) => `
+                                <li class="microtask-item">
+                                    <label>
+                                        <input type="checkbox"
+                                               ${microtask.completed ? 'checked' : ''}
+                                               onchange="toggleMicrotaskCompletion(${microtask.id}, this)"
+                                               onclick="event.stopPropagation();">
+                                    </label>
+                                    <span>${microtask.title}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </li>
+                `;
+            }
+        });
+
+        if (html === '') {
+            microtaskList.innerHTML = `<li class="no-microtasks"><p>⚠️ No valid microtasks returned from AI.</p></li>`;
+        } else {
+            microtaskList.innerHTML = html;
+        }
+    })
+    .catch(error => {
+        console.error('Error generating microtasks:', error);
+        microtaskList.innerHTML = `<li class="no-microtasks"><p>⚠️ Error generating microtasks.</p></li>`;
+    });
+}
+
+
+function generateAISubtasksAsync(taskId) {
+    fetch(`/api/tasks/${taskId}/subtasks/ai_jobs/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken(),
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (!data.success) {
+            alert('Unable to queue async generation.');
+            return;
+        }
+        alert(`Async generation ${data.status}. Job ID: ${data.job_id}`);
+        generateAISubtasks(taskId);
+    })
+    .catch(() => alert('Async generation failed.'));
+}
+
+
+function loadProgressInsights(taskId) {
+    const advancedEl = document.getElementById('aiAdvancedSection');
+    advancedEl.innerHTML = '<p>Loading progress insights...</p>';
+
+    fetch(`/api/tasks/${taskId}/analytics/progress/`)
+    .then(response => response.json())
+    .then(data => {
+        const analytics = data.analytics || {};
+        advancedEl.innerHTML = `
+            <div style="border:1px solid #d1fae5;background:#f0fdf4;border-radius:10px;padding:12px;">
+                <h6 style="margin:0 0 8px 0;">Progress Insights</h6>
+                <p style="margin:2px 0;">Subtasks: ${analytics.subtasks_completed || 0}/${analytics.subtasks_total || 0} (${analytics.subtasks_progress_pct || 0}%)</p>
+                <p style="margin:2px 0;">Microtasks: ${analytics.microtasks_completed || 0}/${analytics.microtasks_total || 0} (${analytics.microtasks_progress_pct || 0}%)</p>
+            </div>
+        `;
+    })
+    .catch(() => {
+        advancedEl.innerHTML = '<p style="color:red;">Failed to load progress insights.</p>';
+    });
+}
+
+
+function loadStudyPlan(taskId) {
+    const advancedEl = document.getElementById('aiAdvancedSection');
+    advancedEl.innerHTML = '<p>Building study plan...</p>';
+
+    fetch(`/api/tasks/${taskId}/study-plan/`)
+    .then(response => response.json())
+    .then(data => {
+        if (!data.success) {
+            advancedEl.innerHTML = `<p style="color:red;">${data.message || 'Study plan unavailable'}</p>`;
+            return;
+        }
+
+        const blocks = (data.blocks || []).map(block => `
+            <li>
+                <strong>Block ${block.block}</strong>: ${block.objective}
+                <span style="color:#6b7280;"> (${block.focus_minutes}m focus + ${block.break_minutes}m break)</span>
+            </li>
+        `).join('');
+
+        advancedEl.innerHTML = `
+            <div style="border:1px solid #e5e7eb;border-radius:10px;padding:12px;background:#f9fafb;">
+                <h6 style="margin:0 0 8px 0;">Study Plan Mode</h6>
+                <ul style="margin:0;padding-left:18px;display:grid;gap:6px;">${blocks}</ul>
+                <p style="margin-top:8px;color:#4b5563;">${data.recommendation || ''}</p>
+            </div>
+        `;
+    })
+    .catch(() => {
+        advancedEl.innerHTML = '<p style="color:red;">Failed to build study plan.</p>';
+    });
+}
+
+
+
+
+function toggleSubtaskCompletion(subtaskId, checkbox) {
+    const isCompleted = checkbox.checked;
+    
+    fetch(`/api/subtasks/${subtaskId}/toggle/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ is_completed: isCompleted })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status !== 'success' && data.status !== 'ok') {
+            checkbox.checked = !isCompleted; // Revert if failed
+            alert('Error updating subtask: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        checkbox.checked = !isCompleted; // Revert on error
+        alert('There was an error updating the subtask.');
+    });
+} 
+
+
+function toggleMicrotaskCompletion(microtaskId, checkbox) {
+    const isCompleted = checkbox.checked;
+    
+    fetch(`/api/microtasks/${microtaskId}/toggle/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ is_completed: isCompleted })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status !== 'ok') {
+            checkbox.checked = !isCompleted; // Revert if failed
+            alert('Error updating microtask: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        checkbox.checked = !isCompleted; // Revert on error
+        alert('There was an error updating the microtask.');
+    });
+}
+
+function openInstructionModal(microtaskId) {
+    const modal = document.getElementById('instructionModal');
+    const content = document.getElementById('instructionContent');
+    
+    modal.style.display = 'flex';
+    content.innerHTML = 'Loading...';
+
+    fetch(`/microtask/${microtaskId}/instructions/`)
+        .then(response => response.json())
+        .then(data => {
+            content.innerHTML = `<ul>${
+                data.instructions.map(instr => `<li>🧠 ${instr}</li>`).join('')
+            }</ul>`;
+        })
+        .catch(err => {
+            content.innerHTML = 'Failed to load instructions.';
+            console.error(err);
+        });
+}
+
+function closeInstructionModal() {
+    document.getElementById('instructionModal').style.display = 'none';
+}
+
+
+
+// Call this when the page loads
+document.addEventListener('DOMContentLoaded', function() {
+    loadActiveTask()
+});
+
+
+function getCSRFToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]').value;
+}
+
+
+
+function makeTaskActive(taskId) {
+    fetch(`/tasks/${taskId}/make-active/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'success') {
+            location.reload();  // Refresh to reflect active task change
+        }
+    });
+}
+
+function togglePinned(taskId) {
+    fetch(`/tasks/${taskId}/toggle-pinned/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'success') {
+            location.reload();  // Refresh to reflect pin toggle
+        }
+    });
+}
+
+
+function closeDetailTaskModal() {
+    document.getElementById('detailTaskModal').style.display = 'none';
+}
+
+    
+/// Add this to your JavaScript section
+document.addEventListener("DOMContentLoaded", function() {
+    // Track task visits when clicking on task cards
+    document.querySelectorAll('.task-card').forEach(taskCard => {
+        taskCard.addEventListener('click', function(e) {
+            // Get the task ID first
+            const taskId = this.getAttribute('data-task-id');
+            if (!taskId) return;
+            
+            
+
+            // Don't trigger for buttons or links inside the card
+            if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.closest('button') || e.target.closest('a')) {
+            console.log("button")
+                // Run background function for tracking task visit
+                trackTaskVisit(taskId,false);
+            }else{
+                trackTaskVisit(taskId,true);
+            }
+        });
+    });
+
+    // Function to track task visits
+    function trackTaskVisit(taskId,isopnen) {
+        if (isopnen===true){
+            console.log("Tracking visit for task ID:", taskId);
+            const detailTaskContent = document.getElementById('detailTaskContent');
+            document.getElementById('detailTaskModal').style.display = 'flex';
+            detailTaskContent.innerHTML = '<div class="loader"></div>';
+
+        }
+
+        fetch('/mark-task-visited/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ task_id: taskId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success' && data.task) {
+                // Render the modal using the unified structure
+                renderActiveTaskModal(data.task);
+
+                // Optionally move the visited task to top
+                const taskElement = document.querySelector(`.task-card[data-task-id="${taskId}"]`);
+                if (taskElement) {
+                    const taskGrid = document.querySelector('.task-grid');
+                    taskGrid.prepend(taskElement);
+                }
+            }
+        })
+        .catch(error => console.error('Error tracking visit:', error));
+    }
+
+
+    // Helper function to get CSRF token
+    function getCSRFToken() {
+        return document.querySelector('[name=csrfmiddlewaretoken]').value;
+    }
+});
+
+
+
+
+   
+
+  
+
+
+
+
+
+// Add event listeners to both filters
+
+
+
+
+
+
+
+function celebrateCompletion() {
+    confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 }
+    });
+}
+
+document.querySelector('.complete-task').addEventListener('click', celebrateCompletion);
+
+
+    //shutter animation
+    // Get the button and container elements
+
+    // Get the button and container elements
+    
+
+
+
+// Close Filter Modal
+function closeFilterModal() {
+    document.getElementById('filterModal').style.display = 'none';
+}
+function applyFilters() {
+    const sortBy = document.getElementById('sort-by').value;
+    const sortOrder = document.getElementById('sort-order').value;
+    applySorting(sortBy, sortOrder);
+    closeFilterModal();
+}
+
+function applySorting() {
+        const sortBy = document.getElementById('sort-by').value;
+        const order = document.getElementById('sort-order').value;
+
+
+        const taskItems = Array.from(document.querySelectorAll('.task-item'));
+
+        taskItems.sort((a, b) => {
+            let aValue, bValue;
+
+            switch (sortBy) {
+                case 'title':
+                    aValue = a.getAttribute('data-title').toLowerCase();
+                    bValue = b.getAttribute('data-title').toLowerCase();
+                    break;
+                case 'due_date':
+                    aValue = parseInt(a.getAttribute('data-due-date'));
+                    bValue = parseInt(b.getAttribute('data-due-date'));
+                    break;
+                case 'priority':
+                    aValue = a.getAttribute('data-priority');
+                    bValue = b.getAttribute('data-priority');
+                    break;
+                case 'status':
+                    aValue = a.getAttribute('data-status');
+                    bValue = b.getAttribute('data-status');
+                    break;
+                default:
+                    aValue = 0;
+                    bValue = 0;
+            }
+
+            if (order === 'asc') {
+                return aValue > bValue ? 1 : -1;
+            } else {
+                return aValue < bValue ? 1 : -1;
+            }
+        });
+
+        const taskList = document.getElementById('task-list');
+        taskList.innerHTML = '';
+        taskItems.forEach(task => taskList.appendChild(task));
+    }
+    // Function to filter tasks by status and priority
+
+
+    // Update the active class on sidebar buttons
+    const sidebarButtons = document.querySelectorAll('.sidebar-menu button');
+    sidebarButtons.forEach(button => {
+        button.classList.remove('active'); // Remove active class from all buttons
+    });
+
+    // Add active class to the clicked button
+    const activeButton = document.querySelector(`.sidebar-menu button[onclick*="'${status}'"]`);
+    if (activeButton) {
+        activeButton.classList.add('active');
+    }
+
+
+function showLoader() {
+    document.getElementById('loader').style.display = 'block';
+}
+
+function hideLoader() {
+    document.getElementById('loader').style.display = 'none';
+}
+
+function openViewDependencyModal(taskId) {
+    const dependencyList = document.getElementById('dependency-list');
+    const dependencySelect = document.getElementById('dependency-select');
+    document.getElementById('viewTaskDependencies').style.display = 'flex';
+    showLoader();
+    document.addEventListener('DOMContentLoaded', function () {
+    flatpickr('#id_due_date', {
+      dateFormat: 'Y-m-d',  // Format to match Django's expected format
+      enableTime: false,    // Disable time selection
+    });
+  });
+    // Fetch task details and dependencies
+    fetch(`/get-task-dependencies/${taskId}/`)
+        .then(response => response.json())
+        .then(data => {
+           
+
+            // Clear existing content
+            dependencyList.innerHTML = '';
+            dependencySelect.innerHTML = '';
+
+            // Populate current dependencies
+            if (data.dependencies.length > 0) {
+                data.dependencies.forEach(dep => {
+                    const li = document.createElement('li');
+                    li.textContent = dep.title;
+                    dependencyList.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.textContent = 'No dependencies set for this task.';
+                li.classList.add('no-dependencies');
+                dependencyList.appendChild(li);
+            }
+
+            // Populate available tasks for updating dependencies
+            data.all_tasks.forEach(task => {
+                const option = document.createElement('option');
+                option.value = task.id;
+                option.textContent = task.title;
+                dependencySelect.appendChild(option);
+            });
+
+            hideLoader()
+
+            // Set the form action URL
+            document.getElementById('update-dependencies-form').action = `/update-task-dependencies/${taskId}/`;
+
+            // Display the modal
+            
+        })
+        .catch(error => {
+            console.error('Error fetching task dependencies:', error);
+        });
+}
+
+
+
+function closeViewDependencyModal() {
+
+    document.getElementById('viewTaskDependencies').style.display = 'none';
+}
+
+
+    // JavaScript functions for modals
+
+
+   
+
+    function closeViewDependencyModal() {
+        document.getElementById('viewTaskDependencies').style.display = 'none';
+    }
+
+
+   
+
+function closeChatModal() {
+    document.getElementById('chatModal').style.display = 'none';
+}
+
+
+    function openModal(taskId) {
+        console.log(
+            "open model"
+            
+        )
+        document.getElementById(`shareTaskModal-${taskId}`).style.display = 'flex';
+    }
+
+    function closeModalShareTaskModal(taskId) {
+        console.log("closing")
+        document.getElementById(`shareTaskModal-${taskId}`).style.display = 'none';
+    }
+    function AddTaskcloseModal(taskId) {
+        console.log("closing")
+        document.getElementById(`addTaskModal`).style.display = 'none';
+    }
+
+
+
+// Function to populate form fields
+function populateForm(formData) {
+    const formFields = document.getElementById('formFields');
+    formFields.innerHTML = `
+        <div class="mb-3">
+            <label for="interests" class="form-label">Interests</label>
+            <input type="text" id="interests" name="interests" class="form-control" 
+            value="${formData.interests ? formData.interests.toString().replace(/"/g, '&quot;') : ''}" required>
+        </div>
+        <div class="mb-3">
+            <label for="goals" class="form-label">Goals</label>
+            <textarea id="goals" name="goals" class="form-control" required>${formData.goals ? formData.goals.toString().replace(/</g, '&lt;').replace(/>/g, '&gt;') : ''}</textarea>
+        </div>
+    `;
+}
+
+// Function to populate suggestions list with + button
+function populateSuggestions(suggestions) {
+    const suggestionsList = document.getElementById('suggestionsList');
+    suggestionsList.innerHTML = '';
+
+    if (suggestions && suggestions.length > 0) {
+        suggestions.forEach(suggestion => {
+            const li = document.createElement('li');
+            li.textContent = suggestion;
+
+            const addButton = document.createElement('button');
+            addButton.textContent = '➕';
+            addButton.classList.add('add-task-btn');
+            addButton.onclick = () => openAddTaskModal(suggestion);
+
+            li.appendChild(addButton);
+            suggestionsList.appendChild(li);
+        });
+    } else {
+        suggestionsList.innerHTML = '<li>No suggestions available.</li>';
+    }
+}
+
+// Function to open the Add Task Modal and set title in form input
+// function openAddTaskModal(suggestion="") {
+//     document.getElementById('addTaskModal').style.display = 'block';
+    
+//     // Set the title field value with the selected suggestion
+//     const titleInput = document.querySelector('#addTaskModal input[name="title"]');
+//     if (titleInput) {
+//         titleInput.value = suggestion;
+//     }
+// }
+
+
+
+// Close the modal
+function closeAddTaskModal() {
+    document.getElementById('addTaskModal').style.display = 'none';
+}
+
+
+function submitInterestGoalForm() {
+    const interests = document.getElementById('interests').value;
+    const goals = document.getElementById('goals').value;
+    const submitButton = document.getElementById('submitButton');
+    const buttonText = document.getElementById('buttonText');
+    const buttonLoader = document.getElementById('buttonLoader');
+
+    // Disable button and show loader
+    submitButton.disabled = true;
+    buttonText.textContent = 'Submitting';
+    buttonLoader.style.display = 'inline-block';
+
+    fetch('/user/api/update-interests-goals/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken(),
+        },
+        body: JSON.stringify({ interests, goals }),
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            populateSuggestions(data.suggestions);
+        } else {
+            console.error('Failed to update data:', data);
+        }
+    })
+    .catch(error => {
+        console.error('Error submitting data:', error);
+    })
+    .finally(() => {
+        // Re-enable button and hide loader
+        submitButton.disabled = false;
+        buttonText.textContent = 'Submit';
+        buttonLoader.style.display = 'none';
+    });
+}
+
+// Function to get CSRF token
+function getCSRFToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]').value;
+}
+
+// Automatically load suggestions when the modal is shown
+// document.getElementById('taskSuggestionsModal').addEventListener('show.bs.modal', loadTaskSuggestions);
+
+
+function toggleInterestGoalForm() {
+    const form = document.getElementById('interestGoalForm');
+    form.style.display = (form.style.display === 'none') ? 'block' : 'none';
+}
+
+
+//   // Function to fetch and display suggestions
+//   function fetchAndDisplaySuggestions() {
+//     const suggestionsList = document.getElementById('suggestionsList');
+//     suggestionsList.innerHTML = '<li>Loading suggestions...</li>';
+
+                                                                                                                                                                                                                                                                                                        
+//     .then(response => {
+//         if (!response.ok) {
+//             throw new Error('Network response was not ok');
+//         }
+//         return response.json();
+//     })
+//     .then(data => {
+//         suggestionsList.innerHTML = ''; // Clear previous suggestions
+//         if (data.status === 'success' && data.suggestions.length > 0) {
+//             data.suggestions.forEach(suggestion => {
+//                 const li = document.createElement('li');
+//                 li.textContent = suggestion;
+//                 suggestionsList.appendChild(li);
+//             });
+//         } else {
+//             suggestionsList.innerHTML = '<li>No suggestions available.</li>';
+//         }
+//     })
+//     .catch(error => {
+//         console.error('Error fetching suggestions:', error);
+//         suggestionsList.innerHTML = '<li>Error loading suggestions.</li>';
+//     });
+// }
+
+
+    // Submit the form via AJAX
+   
+   
+
+
+
+ 
+    // function attachModalEventListeners() {
+    // Open Dependency Modal
+//     document.querySelectorAll('.view-dependencies').forEach(button => {
+//         button.addEventListener('click', function () {
+//             const taskId = this.getAttribute('data-task-id');
+//             document.getElementById(`viewTaskDependencies-${taskId}`).style.display = 'block';
+//         });
+//     });
+
+//     // Close Dependency Modal
+//     document.querySelectorAll('.close-modal').forEach(button => {
+//         button.addEventListener('click', function () {
+//             const taskId = this.getAttribute('data-task-id');
+//             document.getElementById(`viewTaskDependencies-${taskId}`).style.display = 'none';
+//         });
+//     });
+// }
+
+
+
+
+
+
+function submitTask() {
+    const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+
+    const taskData = {
+        title: document.getElementById("title").value,
+        description: document.getElementById("description").value,
+        due_date: document.getElementById("due_date").value,
+        priority: document.getElementById("priority").value,
+        category: document.getElementById("category").value,
+        status: document.getElementById("status").value,
+        dependencies: document.getElementById("dependencies").value.split(",").map(id => parseInt(id)), // Convert to list of IDs
+        is_daily: document.getElementById("is_daily").checked,
+    };
+
+    fetch("/add-task/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrfToken,
+        },
+        body: JSON.stringify(taskData),
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert("Task created successfully!");
+            location.reload();
+        } else {
+            alert("Error: " + data.message);
+        }
+    })
+    .catch(error => console.error("Error:", error));
+}
+
+
+function closeModal() {
+    document.getElementById('taskSuggestionsModal').style.display = 'none';
+}
+
+function closeAddTaskModal() {
+    console.log("closing")
+    document.getElementById("addTaskModal").style.display = "none";
+}
+
+function resetFields() {
+    document.getElementById("taskForm").reset();
+}
+
+    // Initially show all tasks
+    filterTasks('all', 'all');
+
+
+function completeChallenge(type) {
+    fetch('/user/api/complete-challenge/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken  // Make sure csrfToken is correctly defined and accessible
+        },
+        body: JSON.stringify({
+            type: type  // You can pass 'task' or 'pomodoro' as the type here
+        }),
+        credentials: 'same-origin'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'completed') {
+            alert('Task completed!');
+        } else if (data.status === 'updated') {
+            alert('Pomodoro progress updated!');
+        } else {
+            alert('Error completing challenge.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('There was an issue with completing the challenge.');
+    });
+}
+function closeActiveTaskModal() {
+    var modal = document.getElementById('dailyTaskModal');
+    modal.style.display = "none";
+}
+
+// Optional: Close modal if user clicks outside the modal content
+window.onclick = function(event) {
+    var modal = document.getElementById('dailyTaskModal');
+    if (event.target == modal) {
+        modal.style.display = "none";
+    }
+}
+
+ document.addEventListener('DOMContentLoaded', function () {
+      console.log("DOM ready");
+      if (!localStorage.getItem('onboardingShown')) {
+        setTimeout(() => {
+          console.log("Starting introJs");
+          introJs().start();
+          localStorage.setItem('onboardingShown', 'true');
+        }, 500);
+      }
+    });
+
+
+
+</script>
+
+{% endblock %}	
+
+

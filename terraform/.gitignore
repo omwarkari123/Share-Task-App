@@ -1,0 +1,12 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+plan.out
+terraform.tfvars
+
+# binaries
+*.zip
+*.tar.gz
+

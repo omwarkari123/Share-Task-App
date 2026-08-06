@@ -1,0 +1,105 @@
+{% extends 'task/base.html' %}
+
+{% block title %}Login - My Django Project{% endblock %}
+
+{% block content %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        input {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px;
+            background-color: #16a085;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #00c8a0;
+        }
+        button:disabled {
+            background-color: #aaaaaa;
+            cursor: not-allowed;
+        }
+        .register-link {
+            text-align: center;
+            margin-top: 10px;
+        }
+        .register-link a {
+            color: #007BFF;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Login</h1>
+        <form method="post" action="{% if token %}{% url 'login_with_token' token %}{% else %}{% url 'login' %}{% endif %}" onsubmit="handleLogin(event)">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit" id="login-button">Login</button>
+        </form>
+        
+        <div class="register-link">
+            <p>Don't have an account? <a href="{% url 'register' %}">Register here</a></p>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin(event) {
+            const loginButton = document.getElementById('login-button');
+            loginButton.textContent = 'Loading...';
+            loginButton.disabled = true; // Disable button to prevent multiple submissions
+        }
+         // Reset button when navigating back (even from cache)
+    window.addEventListener("pageshow", function(event) {
+        const loginButton = document.getElementById('login-button');
+        if (loginButton) {
+            loginButton.textContent = 'Login';  // Reset button text
+            loginButton.disabled = false; // Enable the button again
+        }
+    });
+    </script>
+</body>
+</html>
+
+{% endblock %}
+
+{% block footer %}
+{# Empty block to hide the footer #}
+{% endblock %}

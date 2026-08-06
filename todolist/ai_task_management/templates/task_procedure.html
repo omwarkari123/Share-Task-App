@@ -1,0 +1,146 @@
+<h3 class="Header">
+  Task Procedure:
+  {% if not procedure %}
+    <button id="generate-ai" onclick="generateAIProcedure()">Generate AI Procedure</button>
+  {% endif %}
+</h3>
+
+<!-- Always render the procedure-content element, even if hidden -->
+<p id="procedure-content" class="{% if not procedure %}hidden{% endif %}">{{ procedure|default:"" }}</p>
+
+<style>
+  /* General Styles */
+  .Header {
+    color: #2c3e50;
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #generate-ai {
+    background: #1abc9c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+  }
+
+  #generate-ai:hover {
+    background: #16a085;
+    transform: translateY(-2px);
+  }
+
+  #generate-ai:active {
+    transform: translateY(0);
+  }
+
+  #procedure-content {
+    background: #f8f9fa;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    color: #333;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-top: 12px;
+    transition: opacity 0.3s ease, max-height 0.3s ease;
+    overflow: auto;
+  }
+
+  /* Hidden state for procedure content */
+  #procedure-content.hidden {
+    opacity: 0;
+    max-height: 0;
+    padding: 0;
+    margin: 0;
+    border: none;
+  }
+
+  /* Loading Effect */
+  .loading {
+    color: #3498db;
+    font-size: 16px;
+    font-style: italic;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 600px) {
+    .Header {
+      font-size: 20px;
+     
+      align-items: flex-start;
+    }
+
+    #generate-ai {
+      margin-top: 8px;
+      width: 100%;
+      text-align: center;
+    }
+
+    #procedure-content {
+      font-size: 14px;
+      padding: 12px;
+    }
+  }
+</style>
+
+<script>
+  function generateAIProcedure() {
+    const button = document.getElementById("generate-ai");
+    const content = document.getElementById("procedure-content");
+
+    if (!content) {
+      console.error("Procedure content element not found.");
+      return;
+    }
+
+    // Disable button & show loading text
+    button.disabled = true;
+    button.innerText = "Generating...";
+    content.innerHTML = '<span class="loading">Generating procedure, please wait...</span>';
+    content.classList.remove("hidden");
+
+    fetch(`/generate-ai-procedure/{{ task.id }}/`)
+      .then(response => response.json())
+      .then(data => {
+        if (data.procedure) {
+          content.innerText = data.procedure;
+          formatBoldText(content);
+          addLineBreaksAfterPeriods(content);
+          formatProcedureContent(content);
+        } else {
+          content.innerText = "No procedure generated.";
+        }
+      })
+      .catch(error => {
+        console.error("Error:", error);
+        content.innerText = "Failed to generate procedure. Please try again.";
+      })
+      .finally(() => {
+        // Re-enable button after fetching
+        button.disabled = false;
+        button.innerText = "Generate AI Procedure";
+      });
+  }
+
+  function formatBoldText(element) {
+    // Example: Wrap text between ** with <strong> tags
+    element.innerHTML = element.innerHTML.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  }
+
+  function addLineBreaksAfterPeriods(element) {
+    // Example: Add line breaks after periods
+    element.innerHTML = element.innerHTML.replace(/\. /g, '.<br>');
+  }
+
+  function formatProcedureContent(element) {
+    // Example: Format numbered lists
+    element.innerHTML = element.innerHTML.replace(/(\d+\.\s)/g, '<br>$1');
+  }
+</script>

@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share Task - AI-Powered Task Collaboration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a0ca3;
+      --primary-light: #4895ef;
+      --secondary: #4cc9f0;
+      --accent: #f72585;
+      --dark: #1a1a2e;
+      --light: #f8f9fa;
+      --gray: #adb5bd;
+      --dark-gray: #495057;
+      --light-blue: #e9f5ff;
+      --light-gray: #f1f3f5;
+
+      --padding-sm: 8px;
+      --padding-md: 16px;
+      --padding-lg: 24px;
+      --padding-xl: 32px;
+
+      --card-bg: rgba(255, 255, 255, 0.98);
+      --glass: rgba(255, 255, 255, 0.2);
+      --glass-border: rgba(255, 255, 255, 0.3);
+
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+      --shadow-xl: 0 20px 25px rgba(0,0,0,0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    /* ==================== */
+    /* HERO SECTION */
+    /* ==================== */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 8rem 1rem 10rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+      padding: 0 2rem;
+      animation: fadeIn 1s ease-out;
+    }
+
+    header h1 {
+      font-size: clamp(2.75rem, 7vw, 4.5rem);
+      margin-bottom: 1.5rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      background: linear-gradient(to right, white, #e0e7ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      animation: slideUp 0.8s ease-out;
+    }
+
+    header p {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      margin-bottom: 2.5rem;
+      opacity: 0.9;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+      font-weight: 300;
+      line-height: 1.6;
+      animation: fadeIn 1s ease-out 0.2s forwards;
+      opacity: 0;
+    }
+
+
+    /* Floating Shapes */
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 1;
+      opacity: 0.8;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+    .shape-1 {
+      width: 600px;
+      height: 600px;
+      top: -250px;
+      left: -250px;
+      background: radial-gradient(circle, var(--light-blue), transparent 70%);
+      animation: float 15s ease-in-out infinite, fadeIn 1.5s ease-out;
+    }
+    .shape-2 {
+      width: 500px;
+      height: 500px;
+      bottom: -200px;
+      right: -200px;
+      background: radial-gradient(circle, var(--accent), transparent 70%);
+      animation: float 18s ease-in-out infinite reverse, fadeIn 1.5s ease-out;
+    }
+    .shape-3 {
+      width: 300px;
+      height: 300px;
+      background: conic-gradient(from 180deg, var(--primary-light), var(--secondary));
+      position: absolute;
+      right: 10%;
+      top: 30%;
+      border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+      filter: blur(60px);
+      opacity: 0.3;
+      animation: float 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-40px) rotate(5deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { 
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to { 
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* CTA Button */
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: white;
+      color: var(--primary-dark);
+      padding: 1.25rem 3rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1.2rem;
+      box-shadow: 0 15px 40px rgba(67, 97, 238, 0.4);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+      border: none;
+      cursor: pointer;
+      z-index: 1000;
+      animation: fadeIn 1s ease-out 0.4s forwards, pulse 2s infinite 2s;
+      opacity: 0;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 20px 50px rgba(67, 97, 238, 0.5);
+    }
+
+    .cta-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: all 0.8s ease;
+    }
+
+    .cta-button:hover::before {
+      left: 100%;
+    }
+
+    .cta-button span {
+      transition: transform 0.3s ease;
+    }
+
+    .cta-button:hover span {
+      transform: translateX(5px);
+    }
+
+    .cta-button {
+      position: relative;
+      z-index: 1;
+      border: none;
+    }
+
+    .cta-button::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, 
+        var(--primary), var(--accent), var(--secondary), var(--primary));
+      background-size: 400%;
+      z-index: -1;
+      border-radius: 50px;
+      opacity: 0;
+      transition: 0.5s;
+    }
+
+    .cta-button:hover::before {
+      opacity: 1;
+      animation: gradientBorder 3s linear infinite;
+      filter: blur(2px);
+    }
+
+    @keyframes gradientBorder {
+      0% { background-position: 0% 50% }
+      100% { background-position: 400% 50% }
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 15px 40px rgba(67, 97, 238, 0.4); }
+      50% { box-shadow: 0 15px 50px rgba(67, 97, 238, 0.5); }
+      100% { box-shadow: 0 15px 40px rgba(67, 97, 238, 0.4); }
+    }
+
+    /* ==================== */
+    /* SECTIONS */
+    /* ==================== */
+.demo {
+  /* Layer 1: SVG pattern */
+  background-image: 
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50'%3E%3Ccircle cx='10' cy='10' r='2' fill='gray'/%3E%3Ccircle cx='40' cy='10' r='2' fill='gray'/%3E%3Ccircle cx='10' cy='40' r='2' fill='gray'/%3E%3Ccircle cx='40' cy='40' r='2' fill='gray'/%3E%3Cpath d='M10 10 L40 40 M40 10 L10 40' stroke='gray' stroke-width='1' fill='none'/%3E%3C/svg%3E"),
+    
+    /* Layer 2: Gradient mask from dark → transparent → dark */
+    linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0) 60%, rgba(0,0,0,1) 100%);
+
+  background-blend-mode: multiply;
+  background-repeat: repeat;
+  background-size: 50px 50px, 100% 100%;
+
+  padding: 6rem 1rem 8rem;
+  position: relative;
+  overflow: hidden;
+}
+
+
+@keyframes hypnoticMove {
+  0% {
+    background-position: 0 0;
+  }
+  50% {
+    background-position: 25px 25px;
+  }
+  100% {
+    background-position: -25px -25px;
+  }
+}
+
+
+
+
+    .demo::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(to bottom, rgb(248 249 255 / 90%), rgba(255,255,255,0.7));
+      z-index: 0;
+    }
+
+  .features-horizontal {
+        background-color: var(--dark);
+  background-image: 
+    linear-gradient(rgba(70, 130, 180, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(70, 130, 180, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+    padding: 4rem 1rem;
+  
+   
+  }
+  
+.features h2.section-title{
+        color: white;
+         }
+
+  .features {
+    background-color: var(--dark);
+  background-image: 
+    linear-gradient(rgba(70, 130, 180, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(70, 130, 180, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+    padding: 4rem 1rem;
+    padding: 4rem 0;
+    position: relative;
+    overflow: hidden;
+    padding: 80px ;
+  }
+
+  .feature-cards-container {
+    max-width: 100%;
+    padding: 0 2rem;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .feature-cards-scroll {
+    overflow-x: auto;
+    padding-bottom: 1rem; /* Space for scrollbar */
+    -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+  }
+
+  .feature-cards {
+    display: inline-flex;
+    gap: 1.5rem;
+    padding: 1rem 0;
+    white-space: nowrap;
+  }
+
+  .feature-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    width: 300px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    white-space: normal;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .feature-card img {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 1.5rem;
+  }
+
+  .feature-card h3 {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    color: #1e293b;
+  }
+
+  .feature-card p {
+    color: #64748b;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .feature-cards-scroll::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .feature-cards-scroll::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+
+  .feature-cards-scroll::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 20px;
+  }
+
+  @media (min-width: 1024px) {
+    .feature-cards-container {
+      padding: 0 4rem;
+    }
+    
+    .feature-cards {
+      gap: 2rem;
+    }
+    
+    .feature-card {
+      width: 320px;
+    }
+  }
+
+
+.how-it-works {
+    background-color: #fff;
+  background-image: 
+    linear-gradient(to right, #ccc 1px, transparent 1px),
+    linear-gradient(to bottom, #ccc 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-size: 100% 100%, 40px 40px;
+  padding: 6rem 1rem 8rem;
+  position: relative;
+  overflow: hidden;
+}
+
+
+
+
+
+
+
+
+    /* ======================== */
+    /* HOW IT WORKS */
+    /* ======================== */
+    .steps-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 5vw, 3rem);
+      text-align: center;
+      font-weight: 800;
+      margin-bottom: 5rem;
+      position: relative;
+      color: var(--dark);
+      letter-spacing: -0.02em;
+    }
+
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 100px;
+      height: 6px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 3px;
+      margin: 1.5rem auto 0;
+      animation: scaleIn 0.8s ease-out;
+    }
+
+    @keyframes scaleIn {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2.5rem;
+      position: relative;
+      padding-top: 4rem;
+    }
+
+    /* Animated Connection Line */
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 150px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 85%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      z-index: 1;
+      box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+      animation: drawLine 1.5s ease-out forwards;
+    }
+
+    @keyframes drawLine {
+      from { width: 0; }
+      to { width: 85%; }
+    }
+
+    /* Step Cards */
+    .step-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 
+        0 5px 15px rgba(0, 0, 0, 0.03),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: all 0.4s ease;
+      border-radius: 24px;
+      padding: 3rem 2.5rem 2.5rem;
+      width: 280px;
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeInUp 0.8s ease-out forwards;
+    }
+
+    .step-card:hover {
+      background: white;
+      box-shadow: 
+        0 15px 30px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transform: translateY(-15px);
+    }
+
+    .step-card:nth-child(1) { animation-delay: 0.3s; }
+    .step-card:nth-child(2) { animation-delay: 0.5s; }
+    .step-card:nth-child(3) { animation-delay: 0.7s; }
+    .step-card:nth-child(4) { animation-delay: 0.9s; }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .step-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 6px 6px 0 0;
+      transition: height 0.3s ease;
+    }
+
+    .step-card:hover::before {
+      height: 10px;
+    }
+
+    .step-number {
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      font-size: 1.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      box-shadow: 0 10px 25px rgba(67, 97, 238, 0.4);
+      z-index: 3;
+      transition: all 0.3s ease;
+    }
+
+    .step-card:hover .step-number {
+      transform: translateX(-50%) scale(1.1);
+      box-shadow: 0 15px 30px rgba(67, 97, 238, 0.5);
+    }
+
+    .step-card img {
+      width: 90px;
+      height: 90px;
+      margin: 1.5rem auto 2rem;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 15px rgba(0,0,0,0.1));
+      transition: all 0.4s ease;
+    }
+
+    .step-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1.25rem;
+      color: var(--dark);
+      font-weight: 700;
+      position: relative;
+    }
+
+    .step-card h3::after {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 3px;
+      background: var(--primary);
+      margin: 1rem auto;
+      border-radius: 3px;
+      transition: all 0.3s ease;
+    }
+
+    .step-card:hover h3::after {
+      width: 60px;
+      background: var(--accent);
+    }
+
+    .step-card p {
+      color: var(--dark-gray);
+      font-size: 1.1rem;
+      line-height: 1.7;
+      transition: color 0.3s ease;
+    }
+
+    .step-card:hover img {
+      transform: scale(1.15) rotate(5deg);
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15));
+    }
+
+    .step-card:hover p {
+      color: var(--dark);
+    }
+
+    .slider-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .feature-cards-scroll {
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none;  /* IE 10+ */
+  }
+
+  .feature-cards-scroll::-webkit-scrollbar {
+    display: none; /* Chrome, Safari */
+  }
+
+  .feature-cards {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+  }
+
+  .feature-card {
+    flex: 0 0 300px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .feature-card img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    margin-bottom: 1rem;
+  }
+
+  .slider-btn {
+    background: rgba(0, 0, 0, 0.5);
+    border: none;
+    color: #fff;
+    font-size: 2rem;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    z-index: 1;
+  }
+
+  .slider-btn:hover {
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  .prev {
+    position: absolute;
+    left: 0;
+  }
+
+  .next {
+    position: absolute;
+    right: 0;
+  }
+
+    /* Slideshow Container */
+    .slideshow-container {
+      max-width: 1200px;
+      margin: auto;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-xl);
+      height: 650px;
+      position: relative;
+      border: 20px solid white;
+      transform: perspective(1000px) rotateX(5deg);
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .slideshow-container:hover {
+      transform: perspective(1000px) rotateX(0deg) scale(1.01);
+    }
+
+    .slideshow {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: linear-gradient(135deg, var(--primary-dark), #560bad);
+      color: white;
+      text-align: center;
+      padding: 8rem 1rem;
+      position: relative;
+      overflow: hidden;
+      clip-path: polygon(0 10%, 100% 0, 100% 100%, 0% 100%);
+    }
+
+    .cta-section .shape-1 {
+      width: 700px;
+      height: 700px;
+      top: -300px;
+      left: -300px;
+    }
+
+    .cta-section .shape-2 {
+      width: 600px;
+      height: 600px;
+      bottom: -250px;
+      right: -250px;
+    }
+
+    .cta-content {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .cta-section h2 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      margin-bottom: 1.5rem;
+      font-weight: 800;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      letter-spacing: -0.02em;
+    }
+
+    .cta-section p {
+      margin-bottom: 3rem;
+      opacity: 0.9;
+      font-size: 1.3rem;
+      font-weight: 300;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.7;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--dark);
+      color: white;
+      padding: 4rem 0;
+      text-align: center;
+      position: relative;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--padding-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    footer p {
+      opacity: 0.8;
+      font-size: 1rem;
+    }
+
+    /* Floating Particles Animation */
+    .particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      animation: float-particle linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes float-particle {
+      0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) translateX(20px);
+        opacity: 0;
+      }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .steps {
+        flex-direction: column;
+        align-items: center;
+        gap: 5rem;
+      }
+      
+      .steps::before {
+        top: 0;
+        left: 50px;
+        height: 85%;
+        width: 4px;
+        transform: translateX(0);
+        animation: drawLineVertical 1.5s ease-out forwards;
+      }
+      
+      .step-card {
+        width: 100%;
+        max-width: 450px;
+        text-align: left;
+        padding-left: 6rem;
+      }
+      
+      .step-number {
+        left: 30px;
+        transform: translateX(0);
+      }
+      
+      .step-card:hover .step-number {
+        transform: scale(1.1);
+      }
+      
+      @keyframes drawLineVertical {
+        from { height: 0; }
+        to { height: 85%; }
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 5rem 1rem 7rem;
+        clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%);
+      }
+      
+      .slideshow-container {
+        height: 450px;
+        border-width: 10px;
+      }
+      
+      .feature-cards {
+        grid-template-columns: 1fr;
+      }
+      
+      .steps::before {
+        display: none;
+      }
+      
+
+      
+      .features {
+        padding: 4rem 1rem;
+      }
+
+
+
+.demo {
+  background-image: 
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50'%3E%3Ccircle cx='10' cy='10' r='2' fill='%23ccc'/%3E%3Ccircle cx='40' cy='10' r='2' fill='%23ccc'/%3E%3Ccircle cx='10' cy='40' r='2' fill='%23ccc'/%3E%3Ccircle cx='40' cy='40' r='2' fill='%23ccc'/%3E%3Cpath d='M10 10 L40 40 M40 10 L10 40' stroke='%23ccc' stroke-width='1' fill='none'/%3E%3C/svg%3E"),
+    linear-gradient(to right, 
+  rgba(194, 194, 194, 1) 0%,    /* Dark gray on left */
+  rgba(194, 194, 194, 0) 25%,   /* Transparent at 25% */
+  rgba(194, 194, 194, 0) 75%,   /* Transparent at 75% */
+  rgba(194, 194, 194, 1) 100%   /* Dark gray on right */
+);
+
+  
+  background-blend-mode: multiply;
+  background-repeat: repeat;
+  background-size: 50px 50px, 100% 100%;
+  
+  padding: 6rem 1rem 8rem;
+  position: relative;
+  overflow: hidden;
+}
+
+
+      
+   
+      
+      .demo::before,
+      .how-it-works::before,
+      .features::before {
+        display: none;
+      }
+      
+      .cta-section {
+        clip-path: polygon(0 5%, 100% 0, 100% 100%, 0% 100%);
+        padding: 6rem 1rem;
+      }
+      
+      .step-card {
+        padding: 2.5rem 2rem;
+        text-align: center;
+      }
+      
+      .step-number {
+        position: relative;
+        top: auto;
+        left: auto;
+        transform: none;
+        margin: -35px auto 2rem;
+      }
+      
+      .cta-button {
+        padding: 1rem 2.5rem;
+      }
+    }
+
+    /* Smooth scroll behavior */
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+
+
+</head>
+<body>
+  
+  <header>
+    <div class="particles" id="particles"></div>
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+    <div class="header-content">
+      <h1>Collaborate Smarter with AI-Powered Task Management</h1>
+      <p>Share Task combines intelligent automation with seamless collaboration to help teams and individuals achieve more.</p>
+      <a href="/user/register/" class="cta-button"><span>Get Started for Free →</span></a>
+    </div>
+  </header>
+
+  <!-- Demo Section -->
+  <section class="demo">
+    <h2 class="section-title">See It in Action</h2>
+    <div class="slideshow-container">
+      <div class="slideshow">
+        <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741982856/share-task-media/demo/wgyjjylaxocjfog2ju6m.png" alt="Dashboard view" class="slide active">
+        <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741982857/share-task-media/demo/cveuvroic8vgwrnyjfkf.png" alt="Task management" class="slide">
+        <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741982856/share-task-media/demo/q3ddzpiqsfwtjwultzcw.png" alt="Collaboration features" class="slide">
+        <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1742028692/share-task-media/demo/UserSuggestion-image_bayhzn.png" alt="User suggestions" class="slide">
+        <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741982856/share-task-media/demo/kuyobdkoxlhw1wai1qxo.png" alt="AI assistance" class="slide">
+        <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741982857/share-task-media/demo/vwsh79d0xsprhvr8puqd.png" alt="Mobile view" class="slide">
+      </div>
+    </div>
+  </section>
+
+
+
+
+<section class="features">
+  <h2 class="section-title">Why Choose Share Task?</h2>
+  <div class="slider-wrapper">
+    <button class="slider-btn prev">&#10094;</button>
+    <div class="feature-cards-scroll">
+      <div class="feature-cards">
+              <div class="feature-card">
+          <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741984457/share-task-media/symbols/h8ltxmmafnbigqckimmy.png" alt="AI Assistance">
+          <h3>Smart AI Assistance</h3>
+          <p>Get intelligent task breakdowns and personalized recommendations to optimize your workflow.</p>
+        </div>
+        <div class="feature-card">
+          <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741984460/share-task-media/symbols/hu1syg2ktunlirh3bvgo.png" alt="Task Sharing">
+          <h3>Seamless Task Sharing</h3>
+          <p>Delegate and collaborate on tasks with team members or external partners effortlessly.</p>
+        </div>
+        <div class="feature-card">
+          <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741984457/share-task-media/symbols/v17yqxaypplfzake54p5.png" alt="Collaboration">
+          <h3>Real-Time Collaboration</h3>
+          <p>Chat, share files, and track progress with built-in communication tools.</p>
+        </div>
+        <div class="feature-card">
+          <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741984459/share-task-media/symbols/cyamdcs3wkfogxegcpzf.png" alt="Add Notes">
+          <h3>Context-Rich Tasks</h3>
+          <p>Attach detailed notes, files, and checklists to each task for complete clarity.</p>
+        </div>
+        <div class="feature-card">
+          <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741984457/share-task-media/symbols/rldvd0zvwol0uquob2vf.png" alt="Team Task Management">
+          <h3>Team Task Management</h3>
+          <p>Organize team workflows with roles, permissions, and progress tracking.</p>
+        </div>
+        <div class="feature-card">
+          <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741984457/share-task-media/symbols/vtd048uyseaiqnapg1cj.png" alt="Tasks Feed">
+          <h3>Tasks Activity Feed</h3>
+          <p>Stay updated with a centralized feed of completed tasks and updates.</p>
+        </div>
+        <div class="feature-card">
+          <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741984459/share-task-media/symbols/lvdrlmchaji9gvnezicg.png" alt="Reminders">
+          <h3>Smart Reminders</h3>
+          <p>Automated notifications and deadline alerts keep everyone on track.</p>
+        </div>
+        <div class="feature-card">
+          <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741984459/share-task-media/symbols/zdrt8whohloizsj30iw7.png" alt="Cross-Device Sync">
+          <h3>Cross-Device Sync</h3>
+          <p>Access your tasks from anywhere with perfect sync across all devices.</p>
+        </div>
+      </div>
+    </div>
+    <button class="slider-btn next">&#10095;</button>
+  </div>
+</section>
+  <!-- How It Works Section -->
+  <section class="how-it-works">
+    <h2 class="section-title">How It Works</h2>
+    <div class="steps-container">
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741984457/share-task-media/symbols/rvozisvooedw8fzqfydj.png" alt="Sign Up">
+          <h3>Sign Up in Seconds</h3>
+          <p>Create your account with just an email or social login.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741984457/share-task-media/symbols/rldvd0zvwol0uquob2vf.png" alt="Add Tasks">
+          <h3>Create Tasks</h3>
+          <p>Add tasks manually or let AI suggest task structures.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741984457/share-task-media/symbols/v17yqxaypplfzake54p5.png" alt="Collaborate">
+          <h3>Collaborate</h3>
+          <p>Invite team members or find partners for shared tasks.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">4</div>
+          <img src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1741984459/share-task-media/symbols/zdrt8whohloizsj30iw7.png" alt="Share Task on Feed">
+          <h3>Share Progress</h3>
+          <p>Update your team and celebrate completed tasks.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="section cta-section">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="cta-content">
+      <h2>Ready to Transform Your Task Management?</h2>
+      <p>Join thousands of teams and individuals who are achieving more with Share Task.</p>
+      <a href="/user/register/" class="cta-button"><span>Start Your Free Trial →</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-content">
+      <p>© 2023 Share Task. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Slideshow functionality
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+
+    function showSlide(index) {
+      slides.forEach((slide, i) => {
+        slide.classList.remove('active');
+        if (i === index) {
+          slide.classList.add('active');
+        }
+      });
+    }
+
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % totalSlides;
+      showSlide(currentSlide);
+    }
+
+    // Automatically change slide every 3 seconds
+    setInterval(nextSlide, 3000);
+
+    // Show the first slide initially
+    showSlide(currentSlide);
+
+    // Animate elements when they come into view
+    const animateOnScroll = () => {
+      const elements = document.querySelectorAll('.feature-card, .step-card');
+      
+      elements.forEach(element => {
+        const elementPosition = element.getBoundingClientRect().top;
+        const screenPosition = window.innerHeight / 1.3;
+        
+        if (elementPosition < screenPosition) {
+          element.classList.add('animate-in');
+        }
+      });
+    };
+
+    // Add scroll event listener
+    window.addEventListener('scroll', animateOnScroll);
+    // Trigger once on load
+    animateOnScroll();
+
+    // Particle animation
+    function createParticleNetwork() {
+      const canvas = document.createElement('canvas');
+      const container = document.getElementById('particles');
+      if (!container) return;
+      
+      container.appendChild(canvas);
+      canvas.style.position = 'absolute';
+      canvas.style.top = 0;
+      canvas.style.left = 0;
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      
+      const ctx = canvas.getContext('2d');
+      let width = container.offsetWidth;
+      let height = container.offsetHeight;
+      
+      const particles = [];
+      const particleCount = Math.floor(width * height / 5000);
+      
+      // Resize handler
+      function resize() {
+        width = container.offsetWidth;
+        height = container.offsetHeight;
+        canvas.width = width;
+        canvas.height = height;
+      }
+      
+      // Particle class
+      class Particle {
+        constructor() {
+          this.x = Math.random() * width;
+          this.y = Math.random() * height;
+          this.size = Math.random() * 2 + 0.5;
+          this.speedX = Math.random() * 2 - 1;
+          this.speedY = Math.random() * 2 - 1;
+          this.color = `rgba(255,255,255,${Math.random() * 0.4 + 0.1})`;
+        }
+        
+        update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          
+          if (this.x < 0 || this.x > width) this.speedX *= -1;
+          if (this.y < 0 || this.y > height) this.speedY *= -1;
+        }
+        
+        draw() {
+          ctx.fillStyle = this.color;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      
+      // Create particles
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+      }
+      
+      // Animation loop
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        
+        // Draw connections
+        for (let a = 0; a < particles.length; a++) {
+          for (let b = a; b < particles.length; b++) {
+            const dx = particles[a].x - particles[b].x;
+            const dy = particles[a].y - particles[b].y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance < 100) {
+              ctx.strokeStyle = `rgba(255,255,255,${1 - distance/100})`;
+              ctx.lineWidth = 0.5;
+              ctx.beginPath();
+              ctx.moveTo(particles[a].x, particles[a].y);
+              ctx.lineTo(particles[b].x, particles[b].y);
+              ctx.stroke();
+            }
+          }
+          particles[a].update();
+          particles[a].draw();
+        }
+        
+        requestAnimationFrame(animate);
+      }
+      
+      resize();
+      window.addEventListener('resize', resize);
+      animate();
+    }
+
+    createParticleNetwork();
+
+    // Ensure buttons are clickable
+    document.addEventListener('DOMContentLoaded', function() {
+      const buttons = document.querySelectorAll('.cta-button');
+      buttons.forEach(button => {
+        button.addEventListener('click', function(e) {
+          console.log('Button clicked!');
+          // Uncomment to test navigation
+          // window.location.href = this.getAttribute('href');
+        });
+      });
+    });
+
+      const cardsContainer = document.querySelector('.feature-cards');
+  const totalCards = document.querySelectorAll('.feature-card').length;
+  const prevBtn = document.querySelector('.prev');
+  const nextBtn = document.querySelector('.next');
+  let currentIndex = 0;
+
+  function updateSlider() {
+    const offset = currentIndex * -100;
+    cardsContainer.style.transform = `translateX(${offset}%)`;
+  }
+
+  prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) {
+      currentIndex--;
+      updateSlider();
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    if (currentIndex < totalCards - 1) {
+      currentIndex++;
+      updateSlider();
+    }
+  });
+  </script>
+</body>
+</html>

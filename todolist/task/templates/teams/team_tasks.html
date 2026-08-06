@@ -1,0 +1,1715 @@
+{% extends "task/base.html" %}
+{% block content %}
+
+<style>
+    /* Container and Main Content Styles */
+    .container {
+        display: flex;
+        height: 100vh; /* Full viewport height */
+        overflow: hidden; /* Prevent the entire page from scrolling */
+    }
+
+     /* Button styling */
+    .shutter-button {
+        background-color: #16a085; /* Green background */
+        color: white; /* White text */
+        padding: 8px 16px; /* Padding */
+        border: none; /* Remove border */
+        cursor: pointer; /* Pointer cursor on hover */
+        font-size: 16px; /* Font size */
+        border-radius: 5px; /* Rounded corners */
+        display: flex;
+        align-items: center; /* Center the icon and text vertically */
+        gap: 8px; /* Space between icon and text */
+        position: absolute;
+        top:10;
+        left:50%;
+        margin-top: -10px;
+        transform: translateX(-50%); /* Adjust for exact centering */
+        transition: top 0.5s ease-out; /* Smooth transition for movement */
+        z-index:900;
+    
+    }
+    
+    .shutter-button:hover {
+        background-color: #00a483; /* Darker green on hover */
+    }
+    
+    /* Shutter container styling */
+    .shutter-container-team {
+        height: 0; /* Start with zero height */
+        overflow: hidden; /* Hide overflow content */
+        transition: height 0.5s ease-out; /* Smooth transition */
+        background-color: #2c3e50; /* Light background */
+        color: white;
+        border: 1px solid #ddd; /* Border */
+        border-radius: 5px; /* Rounded corners */
+        padding: 0 15px; /* Padding */
+        width:  100%; /* Set a width for the container */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    
+    
+    /* Class to expand the shutter */
+    .shutter-container-team.expanded {
+        height: 200px; /* Set a specific height */
+        padding: 15px; /* Add padding when expanded */
+    }
+    
+    .shutter-container-team.expanded .team-container{
+        overflow-y: auto; /* Enable vertical scrolling */
+        height:100%;
+        width:80%;
+    }
+    
+    .shutter-container-team.expanded .team-container {
+        overflow-y: auto; /* Enable vertical scrolling */
+        height: 100%; /* Take full height of the parent */
+        width: 80%; /* Set width to 80% of the parent */
+        padding-right: 10px; /* Add padding to prevent content from overlapping the scrollbar */
+    }
+    
+    /* Custom Scrollbar Styles */
+    .shutter-container-team.expanded .team-container::-webkit-scrollbar {
+        width: 8px; /* Reduce scrollbar width */
+    }
+    
+    .shutter-container-team.expanded .team-container::-webkit-scrollbar-track {
+        background: #f1f1f1; /* Light gray track */
+        border-radius: 4px; /* Rounded corners */
+    }
+    
+    .shutter-container-team.expanded .team-container::-webkit-scrollbar-thumb {
+        background: #888; /* Dark gray thumb */
+        border-radius: 4px; /* Rounded corners */
+    }
+    
+    .shutter-container-team.expanded .team-container::-webkit-scrollbar-thumb:hover {
+        background: #555; /* Darker gray on hover */
+    }
+    
+    a.suggested-users-button img{
+        height: 30px;
+        width: 30px;
+    }
+
+    .btn-primary{
+        background-color: white;
+        color: black;
+        border: 1px solid rgb(146, 146, 146);
+        padding: 8px;
+    }
+
+    #toggle-shutter-button{
+        z-index: 100;
+    }
+    
+
+    .main-content {
+        margin-left: 70px; /* Adjust based on sidebar width */
+        padding: 20px;
+        padding-top: 0;
+        flex-grow: 1;
+        overflow-y: auto; /* Enable vertical scrolling */
+        height: 100vh; /* Full viewport height */
+        position: relative;
+        overflow-x: hidden;
+     
+
+    }
+
+    .header{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 16px;
+    }
+
+    /* Filter Section Styles */
+    .filter-section {
+        
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      
+    }
+
+    .filter-options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 18px;
+    color: #2c3e50;
+    overflow-y: hidden;
+    overflow-x: auto; /* Allow horizontal scrolling if needed */
+
+    width: 70%;
+    
+}
+
+.filter-select {
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+    /* Remove fixed width */
+    
+    min-width: 150px; /* Set a minimum width to prevent squeezing */
+}
+
+    .filter-button {
+        padding: 8px 16px;
+        background-color: #1abc9c;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        width:200px;
+    }
+
+    .filter-button:hover {
+        background-color: #16a085;
+    }
+
+    /* Task Grid Styles */
+    .task-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        padding: 20px 30px;
+    }
+
+    .task-card {
+        background-color: #ffffff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+        overflow: hidden;
+    }
+
+    .task-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .task-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .task-title {
+        font-size: 18px;
+        color: #2c3e50;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 70%;
+    }
+
+    .task-priority {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+        background-color: #f8f9fa;
+        color: #555;
+    }
+
+    .task-body {
+        margin-bottom: 10px;
+    }
+
+    .task-body p {
+        margin: 5px 0;
+        font-size: 14px;
+        color: #555;
+    }
+
+    .task-footer {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .task-action {
+        padding: 6px 12px;
+        background-color: #f8f9fa;
+        color: #555;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+    }
+
+    .task-action:hover {
+        background-color: #1abc9c;
+        color: white;
+    }
+
+    .task-mid{
+        display: flex;
+        align-items: center;
+        gap:10px;
+    }
+
+    /* Modal Styles */
+  
+
+  
+    .close-modal {
+        float: right;
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    .close-modal:hover {
+        color: #ff0000;
+    }
+
+    /* Form Styles */
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    form label {
+        font-weight: bold;
+    }
+
+    form input, form textarea {
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+
+    form button {
+        padding: 10px;
+        background-color: #1abc9c;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    form button:hover {
+        background-color: #16a085;
+    }
+
+    .badge-danger, .badge-warning {
+    
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.badge-danger {
+    background-color: #e74c3c;
+    color: #fff;
+}
+
+.badge-warning {
+    background-color: #f39c12;
+    color: #fff;
+}
+
+
+#taskModal{
+    z-index: 1000;
+}
+
+
+
+/* Modal Content Styling */
+#teamTaskSuggestionsModal .modal-content {
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    background-color: #f8f9fa;
+}
+
+/* Modal Header Styling */
+#editTeamGoalsTitle{
+    background-color: #16a085;
+    color: white;
+    border-radius: 10px;
+   
+    padding: 15px 20px;
+}
+
+
+#teamTaskSuggestionsModal .modal-header button:hover {
+    text-decoration: underline;
+}
+
+/* Modal Body Styling */
+
+#teamTaskSuggestionsModal .modal-body h5 {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #343a40;
+}
+
+/* Form Styling */
+#teamGoalsForm .form-label {
+    font-weight: bold;
+    color: #495057;
+}
+
+#teamGoalsForm .form-control {
+    border-radius: 5px;
+    border: 1px solid #ced4da;
+    padding: 10px;
+    font-size: 14px;
+}
+
+#teamGoalsForm .form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.25);
+}
+
+#teamGoalsForm .mb-3 {
+    margin-bottom: 15px !important;
+}
+
+/* Button Styling */
+#teamTaskSuggestionsModal .btn-primary {
+    background-color: #007bff;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+}
+
+#teamTaskSuggestionsModal .btn-primary:hover {
+    background-color: #0056b3;
+}
+
+#teamTaskSuggestionsModal .btn-secondary {
+    background-color: #6c757d;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+}
+
+#teamTaskSuggestionsModal .btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+/* Suggestions Section Styling */
+#teamSuggestionsList {
+    list-style-type: none;
+    padding-left: 0;
+    margin-top: 15px;
+}
+
+#teamSuggestionsList li {
+    background-color: #e9ecef;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    font-size: 14px;
+    color: #495057;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Loader Styling */
+#teamLoader {
+    margin-top: 20px;
+}
+
+#teamLoader .spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+#teamGoalsForm {
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+}
+/* Form Container Styling */
+#teamGoalsForm {
+    background-color: #ffffff;
+    padding: 20px;
+    margin-bottom: 24px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    width: 100%;
+}
+
+/* Form Labels */
+#teamGoalsForm .form-label {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 8px;
+    display: block;
+}
+
+/* Form Input Fields */
+#teamGoalsForm .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #495057;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+#teamGoalsForm .form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.25);
+    outline: none;
+}
+
+/* Textarea Specific Styling */
+#teamGoalsForm textarea.form-control {
+    resize: vertical; /* Allow vertical resizing */
+    min-height: 100px;
+}
+
+/* Form Group Spacing */
+#teamGoalsForm .mb-3 {
+    margin-bottom: 20px;
+}
+
+/* Submit Button Styling */
+#teamGoalsForm .btn-primary {
+    background-color: #007bff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+#teamGoalsForm .btn-primary:hover {
+    background-color: #0056b3;
+}
+
+#teamGoalsForm .btn-primary:active {
+    background-color: #004080;
+}
+
+/* Error State for Input Fields (Optional) */
+#teamGoalsForm .form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+#teamGoalsForm .form-control.is-invalid:focus {
+    box-shadow: 0 0 5px rgba(220, 53, 69, 0.25);
+}
+
+/* Placeholder Text Styling */
+#teamGoalsForm .form-control::placeholder {
+    color: #6c757d;
+    opacity: 0.7;
+}
+
+.Create-Task{
+    border: 1px solid black;
+    padding: 8px;
+    border-radius: 50%;
+    background-color: #00a483;
+    color:white;
+    text-decoration: none;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Modal Styles */
+
+
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.modal-header .close {
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.modal-header .close:hover {
+    color: #e74c3c;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+/* Form Group Styles */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #2c3e50;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #555;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    border-color: #1abc9c;
+    box-shadow: 0 0 5px rgba(26, 188, 156, 0.3);
+    outline: none;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Submit Button Styles */
+.submit-button {
+    width: 100%;
+    padding: 12px;
+    background-color: #1abc9c;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.submit-button:hover {
+    background-color: #16a085;
+}
+
+#taskModal{
+    z-index: 2000;
+}
+
+/* Animation for Modal */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+    /* Mobile Responsiveness */
+@media (max-width: 768px) {
+    /* Container and Main Content */
+    .container {
+        flex-direction: column; /* Stack sidebar and main content vertically */
+    }
+
+    .main-content {
+        margin-left: 0; /* Remove sidebar margin */
+        padding: 10px; /* Reduce padding */
+    }
+
+    /* Header */
+    .header {
+        flex-direction: column; /* Stack header content vertically */
+        align-items: flex-start; /* Align items to the left */
+    }
+
+    .header h2 {
+        font-size: 1.5rem; /* Smaller header */
+    }
+
+    .header p {
+        font-size: 0.9rem; /* Smaller description */
+    }
+
+    .header a {
+        margin-top: 10px; /* Add spacing between elements */
+    }
+
+    /* Filter Section */
+    .filter-section {
+        margin-top: 20px; /* Add spacing between header and filters */
+    }
+
+    .filter-options {
+
+        gap: 5px; /* Reduce gap between options */
+    }
+
+    .filter-select {
+        width: 100%; /* Full width for filter inputs */
+    }
+
+    .filter-button {
+        width: 100%; /* Full width for filter button */
+    }
+
+    /* Task Grid */
+    .task-grid {
+        grid-template-columns: 1fr; /* Single column for tasks */
+        gap: 10px; /* Reduce gap between tasks */
+        padding: 10px; /* Reduce padding */
+    }
+
+    .task-card {
+        padding: 10px; /* Reduce padding */
+    }
+
+    .task-title {
+        font-size: 1rem; /* Smaller title */
+    }
+
+    .task-body p {
+        font-size: 0.9rem; /* Smaller text */
+    }
+
+    .task-footer {
+        flex-direction: column; /* Stack buttons vertically */
+        gap: 5px; /* Reduce gap between buttons */
+    }
+
+    .task-action {
+        width: 100%; /* Full width for buttons */
+    }
+
+    /* Modals */
+    .modal-content {
+        width: 95%; /* Full width for modals */
+        max-width: none; /* Remove max-width */
+    
+    }
+
+    .modal-header h3 {
+        font-size: 1.2rem; /* Smaller header */
+    }
+
+    .close-modal {
+        font-size: 20px; /* Smaller close button */
+    }
+
+    /* Form Styles */
+    form input, form textarea {
+        font-size: 0.9rem; /* Smaller text */
+    }
+
+    form button {
+        font-size: 0.9rem; /* Smaller button text */
+    }
+}
+
+
+</style>
+
+<div class="container">
+    <!-- Include the sidebar -->
+    {% include "teams/sidebar.html" %}
+
+   
+    <div class="main-content">
+        <button id="toggle-shutter-button" class="shutter-button">▼</button>
+
+        <!-- Container for the "Tasks Due Soon" list -->
+        <div id="shutter-container" class="shutter-container-team">
+            <div class="team-container">
+                <h2>⏰ Overdue Tasks</h2>
+                <ul>
+                    {% for task_data in tasks %}
+                        {% if task_data.is_overdue %}
+                        <li>
+                            📌 {{ task_data.task.title }} - Due: {{ task_data.task.due_date }}
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>  
+                <h2>🔔 Tasks Due Soon</h2>
+                <ul>
+                    {% for task_data in tasks %}
+                        {% if task_data.is_approaching and not task_data.is_overdue %}
+                        <li>
+                            📌 {{ task_data.task.title }} - Due: {{ task_data.task.due_date }}
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    
+        <div class="header">
+            <div>
+                <h2>Team: {{ team.name }}</h2>
+                <p>{{ team.description }}</p>
+                <a id="invite-member-button" href="#" class="btn btn-success">Invite Member</a>
+                {% if request.user == team.created_by %}
+                <button id="manage-permissions-button" class="btn btn-primary" onclick="openPermissionModal()">
+                    🛠️ Manage Permissions
+                </button>
+                <button type="button" class="btn btn-primary getTeamSuggestionButton" 
+   
+    onclick="fetchAndDisplayTeamSuggestions(teamId)">
+    Get Team Task Suggestions
+</button>
+            {% endif %}
+            </div>
+            <div class="">
+                <div class="Create-Task" href="#" onclick="openAddTeamTaskModal()" title="Create Task">➕</div>
+            </div>
+    
+            <!-- Filter Section -->
+            <div class="filter-section">
+                <h3>Filter Tasks</h3>
+                <div class="filter-options">
+                    <!-- Status Filter -->
+                    <select id="status-filter" class="filter-select">
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="archived">Archived</option>
+                    </select>
+    
+                    <!-- Priority Filter -->
+                    <select id="priority-filter" class="filter-select">
+                        <option value="all">All Priorities</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                    </select>
+    
+                    <!-- Due Date Filter -->
+                    <input type="date" id="due-date-filter" class="filter-select" />
+    
+                    <!-- Assigned User Filter -->
+                    <select id="assigned-user-filter" class="filter-select">
+                        <option value="all">All Users</option>
+                        {% for member in team.members.all %}
+                            <option value="{{ member.id }}">{{ member.username }}</option>
+                        {% endfor %}
+                    </select>
+    
+                    <!-- Clear Filters Button -->
+                    <button id="clear-filters" class="filter-button">Clear Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Grid -->
+        <div class="task-grid">
+            {% for task in tasks %}
+                <div class="task-card task-item" 
+                     data-status="{{ task.task.status }}" 
+                     data-priority="{{ task.task.priority }}" 
+                     data-due-date="{{ task.task.due_date|date:'Y-m-d' }}" 
+                     data-assigned-to="{% if task.task.assigned_to %}{{ task.task.assigned_to.id }}{% else %}all{% endif %}">
+                    <div class="task-header">
+                        <strong class="task-title">📌 {{ task.task.title }}</strong>
+                        <span class="task-priority {{ task.priority }}">
+                            {% if task.task.priority == 'high' %}🚨
+                            {% elif task.task.priority == 'medium' %}⚠️
+                            {% else %}✅
+                            {% endif %}
+                            {{ task.task.get_priority_display }}
+                        </span>
+                    </div>
+                    <div class="task-body">
+                        <p><strong>📊 Status:</strong> {{ task.task.get_status_display }}</p>
+                        <p><strong>📅 Due Date:</strong> {{ task.task.due_date|date:"F j, Y, g:i a" }}</p>
+                        <p><strong>👤 Assigned To:</strong>
+                            {{ task.task.assigned_to }}
+                        </p>
+                        <div class="task-mid">
+                            <a href="{% url 'ai_task_management' task.task.id %}" class="suggested-users-button">🤖</a>
+                            <a href="{% url 'suggested_users' task.task.id %}" class="suggested-users-button">👥</a>
+                            {% if task.task.status == 'escalated' %}
+                            <!-- Reassign Button -->
+                            <button class="task-action" onclick="openReassignModal({{ task.task.id }})">Reassign</button>
+                        {% elif request.user == task.task.assigned_to %}
+                            <!-- Escalate Button -->
+                            <button class="task-action" onclick="openEscalateModal({{ task.task.id }})">Escalate</button>   
+                        {% endif %}
+                            <div>
+                                {% if task.is_overdue %}
+                                <span class="badge badge-danger">⏳ Overdue</span>
+                            {% elif task.is_approaching_due_date %}
+                                <span class="badge badge-warning">⏰ Approaching Due</span>
+                            {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="task-footer">
+                        <button class="task-action" onclick="openViewDependencyModal({{ task.task.id }})">🔗 Dependencies</button>
+                        <button class="task-action" onclick="openModal({{ task.task.id }})">✔️ Complete</button>
+                        <button class="task-action" ><a href="{% url 'task_detail' task.task.id %}" class="task-action">📄 Details</a></button>
+                    </div>
+                </div>
+            {% empty %}
+                <p>No tasks found.</p>
+            {% endfor %}
+        </div>
+
+        <a href="{% url 'teams_list' %}">Back to Teams</a>
+    </div>
+</div>
+
+<div id="taskModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add Task</h3>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+            
+            <div class="form-group">
+                <label for="title">Task Title</label>
+                <input type="text" id="title" name="title" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" class="form-control"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="due_date">Due Date</label>
+                <input type="date" id="due_date" name="due_date" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority" class="form-control">
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="category">Category</label>
+                <input type="text" id="category" name="category" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="assigned_to">Assigned To</label>
+                <select id="assigned_to" name="assigned_to" class="form-control">
+                    <option value="">Select a team member</option>
+                    {% for member in team.members.all %}
+                        <option value="{{ member.id }}">{{ member.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            
+            <div class="form-group">
+                <button type="button" onclick="submitTaskForm()" class="submit-button">Create Task</button>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+
+<div id="escalateModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeEscalateModal()">&times;</span>
+        <h3 class="modal-header">Escalate Task</h3>
+        <form class="modal-body" id="escalateForm" method="post" >
+            {% csrf_token %}
+           
+            {{ escualeted_reason_form.as_p }}
+        
+            <button type="submit" class="btn btn-primary">Escalate</button>
+        </form>
+    </div>
+</div>
+
+<div id="reassignModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeReassignModal()">&times;</span>
+        <h3 class="modal-header">Reassign Task</h3>
+        
+        <form  class="modal-body" id="reassignForm" method="post">
+            {% csrf_token %}
+            {{ reassigned_task_form.as_p }}
+            <button type="submit" name="add_task">Reassigned Task</button>
+        </form>
+    </div>
+</div>
+
+<!-- Invite Member Modal -->
+<div id="inviteMemberModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeInviteMemberModal()">&times;</span>
+        <h3 class="modal-header">Invite Member</h3>
+        <form class="modal-body" method="post" action="{% url 'send_team_invite' team.id %}">
+            {% csrf_token %}
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+            <label for="message">Message (optional):</label>
+            <textarea id="message" name="message" rows="4"></textarea>
+            <button type="submit" class="submit-button">Send Invite</button>
+        </form>
+    </div>
+</div>
+
+
+<!-- Team Task Suggestions Modal -->
+<div class="modal fade" id="teamTaskSuggestionsModal" tabindex="-1" aria-labelledby="teamTaskSuggestionsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content" id="modalContent">
+            
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <button class="" id="editTeamGoalsTitle" style="cursor: pointer;" onclick="toggleTeamGoalForm()">
+                    Edit Team Goals and Vision
+                </button>
+                <form  id="teamGoalsForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="weekly_goal" class="form-label">Weekly Goal</label>
+                        <input type="text" id="weekly_goal" name="weekly_goal" class="form-control" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="monthly_goal" class="form-label">Monthly Goal</label>
+                        <input type="text" id="monthly_goal" name="monthly_goal" class="form-control" required>
+                    </div>
+            
+                    <div class="mb-3">
+                        <label for="yearly_goal" class="form-label">Yearly Goal</label>
+                        <input type="text" id="yearly_goal" name="yearly_goal" class="form-control" required>
+                    </div>
+                   
+            
+                    <div class="mb-3">
+                        <label for="vision" class="form-label">Vision</label>
+                        <textarea id="vision" name="vision" class="form-control" required></textarea>
+                    </div>
+            
+                    <button type="button" class="btn btn-primary" onclick="submitTeamGoalsForm({{ team.id }})">
+                        Submit Goals
+                    </button>
+                </form>
+            </div>
+
+         <!-- Modal Form Section -->
+        <div class="modal-body">
+   
+
+
+
+                <!-- Suggestions Section -->
+                <h2 class="modal-title">Team Task Suggestions</h2>
+                <div id="teamLoader" style="display: none; text-align: center;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+                <ul id="teamSuggestionsList"></ul>
+            
+
+           
+            </div>
+            <div class="modal-footer" >
+                <button  onclick="closeTeamTaskModal()"  type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Task Dependencies Modal -->
+<div id="viewTaskDependencies" style="display: none;">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeViewDependencyModal()">&times;</span>
+        <h3 class="modal-header">🔗 Task Dependencies</h3>
+        <div class="task-dependencies">
+            <h4>📌 Current Dependencies</h4>
+            <ul id="dependency-list" class="dependency-list">
+                <li class="no-dependencies">No dependencies set for this task.</li>
+            </ul>
+        </div>
+        <form class="modal-body" method="POST" id="update-dependencies-form" class="dependency-form">
+            {% csrf_token %}
+            <h4>🔄 Update Dependencies</h4>
+            <select id="dependency-select" name="dependencies" multiple class="dependency-select"></select>
+            <button type="submit" class="submit-button">🔄 Update Dependencies</button>
+        </form>
+    </div>
+</div>
+
+<!-- Permission Modal -->
+<div id="permissionModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closePermissionModal()">&times;</span>
+        <h3 class="modal-header">👥 Manage Team Permissions</h3>
+        <div class="modal-body" id="permissionContent">
+            <p>Loading permissions...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Share Task Modals -->
+{% for task in tasks  %}
+<div id="shareTaskModal-{{ task.task.id }}" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal({{task.task.id }})">&times;</span>
+        <div class=modal-header >
+            <h3 >📤 Share Your Task Completion  </h3>
+        <p>Would you like to share how you completed this task?</p>
+        </div>
+        <div class="modal-body">
+
+        <form  method="post" enctype="multipart/form-data" action="{% url 'complete_task' task.task.id %}">
+            {% csrf_token %}
+            <label for="completion_details">📝 How did you complete the task?</label>
+            <textarea name="completion_details" id="completion_details" rows="4"></textarea>
+            <label for="uploaded_image">🖼️ Upload Image (optional):</label>
+            <input type="file" name="uploaded_image" id="uploaded_image" accept="image/*">
+            <label for="uploaded_file">📁 Upload Video/File (optional):</label>
+            <input type="file" name="uploaded_file" id="uploaded_file" accept="video/*,.pdf,.doc,.docx">
+            {% if task_data.task.task_partner %}
+            <div class="partner-feedback">
+                <h4>⭐ Rate and Comment on the Task Partner</h4>
+                <label for="partner_rating">🌟 Rating (1-5):</label>
+                <input type="number" name="partner_rating" id="partner_rating" min="1" max="5" required>
+                <label for="partner_comment">💬 Comment:</label>
+                <textarea name="partner_comment" id="partner_comment" rows="3"></textarea>
+            </div>
+            {% endif %}
+            <div class="skip-sharing">
+                <label>
+                    <input type="checkbox" name="skip_sharing" id="skip_sharing">
+                    🙈 I do not want to share my completion details.
+                </label>
+            </div>
+            <button type="submit" class="submit-button">📤 Submit</button>
+        </form>
+    </div>
+    </div>
+</div>
+{% endfor %}
+
+<script>
+
+    
+
+        function closeAddTaskModal() {
+            document.getElementById('taskModal').style.display = 'none';
+        }
+
+function fetchPermissions() {
+    const teamId = {{ team.id }}; // Pass the team ID from the template
+    const permissionContent = document.getElementById('permissionContent');
+
+    // Fetch permissions from the backend
+    fetch(`/team/${teamId}/permissions/`)
+        .then(response => response.json())
+        .then(data => {
+            let html = '<ul>';
+            data.members.forEach(member => {
+                html += `
+                    <li>
+                        <strong>${member.username}</strong>
+                        <form class="permission-form" data-user-id="${member.id}">
+                            <label>
+                                <input type="checkbox" name="add_task" ${member.permissions.add_task ? 'checked' : ''}>
+                                Add Task
+                            </label>
+                            <label>
+                                <input type="checkbox" name="delete_task" ${member.permissions.delete_task ? 'checked' : ''}>
+                                Delete Task
+                            </label>
+                            <label>
+                                <input type="checkbox" name="edit_team" ${member.permissions.edit_team ? 'checked' : ''}>
+                                Edit Team
+                            </label>
+                            <button type="submit">Update Permissions</button>
+                        </form>
+                    </li>
+                `;
+            });
+            html += '</ul>';
+            permissionContent.innerHTML = html;
+
+            // Attach form submission handlers
+            document.querySelectorAll('.permission-form').forEach(form => {
+                form.addEventListener('submit', handlePermissionUpdate);
+            });
+        })
+        .catch(error => {
+            console.error('Error fetching permissions:', error);
+            permissionContent.innerHTML = '<p>Error loading permissions.</p>';
+        });
+}
+
+
+function handlePermissionUpdate(event) {
+    event.preventDefault();
+
+    const form = event.target;
+    const userId = form.getAttribute('data-user-id');
+    const teamId = {{ team.id }}; // Pass the team ID from the template
+
+    const formData = new FormData(form);
+    const permissions = {
+        add_task: formData.get('add_task') === 'on',
+        delete_task: formData.get('delete_task') === 'on',
+        edit_team: formData.get('edit_team') === 'on',
+    };
+
+    // Send the updated permissions to the backend
+    fetch(`/team/${teamId}/update-permissions/${userId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}', // Include CSRF token
+        },
+        body: JSON.stringify(permissions),
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Permissions updated successfully!');
+            } else {
+                alert('Failed to update permissions.');
+            }
+        })
+        .catch(error => {
+            console.error('Error updating permissions:', error);
+            alert('An error occurred while updating permissions.');
+        });
+}
+
+
+
+function handlePermissionUpdate(event) {
+    event.preventDefault();
+
+    const form = event.target;
+    const userId = form.getAttribute('data-user-id');
+    const teamId = {{ team.id }}; // Pass the team ID from the template
+
+    const formData = new FormData(form);
+    const permissions = {
+        add_task: formData.get('add_task') === 'on',
+        delete_task: formData.get('delete_task') === 'on',
+        edit_team: formData.get('edit_team') === 'on',
+    };
+
+    // Send the updated permissions to the backend
+    fetch(`/team/${teamId}/update-permissions/${userId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}', // Include CSRF token
+        },
+        body: JSON.stringify(permissions),
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Permissions updated successfully!');
+            } else {
+                alert('Failed to update permissions.');
+            }
+        })
+        .catch(error => {
+            console.error('Error updating permissions:', error);
+            alert('An error occurred while updating permissions.');
+        });
+}
+
+// Open Permission Modal
+function openPermissionModal() {
+    console.log("opening permission model")
+    const permissionModal = document.getElementById('permissionModal');
+    permissionModal.style.display = 'flex';
+
+    // Fetch and populate permissions
+    fetchPermissions();
+}
+
+// Close Permission Modal
+function closePermissionModal() {
+    document.getElementById('permissionModal').style.display = 'none';
+}
+
+// Close modal when clicking outside of it
+window.addEventListener('click', (event) => {
+    const modal = document.getElementById('permissionModal');
+    if (event.target === modal) {
+        modal.style.display = 'none';
+    }
+});
+
+
+const toggleButton = document.getElementById('toggle-shutter-button');
+        const shutterContainer = document.getElementById('shutter-container');
+
+        // Add a click event listener to the button
+        toggleButton.addEventListener('click', function () {
+            // Toggle the 'expanded' class on the container
+            console.log("opening")
+            shutterContainer.classList.toggle('expanded');
+
+            // Change the button text and arrow based on the container's state
+            if (shutterContainer.classList.contains('expanded')) {
+                toggleButton.innerHTML = '▲';
+                toggleButton.style.top = '10'; /* Move the button up */
+                shutterContent.scrollTo({ top: 0, behavior: 'smooth' }); // Smooth scroll to top
+            } else {
+                toggleButton.innerHTML = '▼';
+                toggleButton.style.top = '10    '; /* Move the button back to the top */
+            }
+        });
+
+    // JavaScript for filtering tasks
+    function filterTasks() {
+        const statusFilter = document.getElementById('status-filter').value;
+        const priorityFilter = document.getElementById('priority-filter').value;
+        const dueDateFilter = document.getElementById('due-date-filter').value;
+        const assignedUserFilter = document.getElementById('assigned-user-filter').value;
+
+        const taskItems = document.querySelectorAll('.task-item');
+
+        taskItems.forEach(task => {
+            const taskStatus = task.getAttribute('data-status');
+            const taskPriority = task.getAttribute('data-priority');
+            const taskDueDate = task.getAttribute('data-due-date');
+            const taskAssignedTo = task.getAttribute('data-assigned-to');
+
+            const matchesStatus = (statusFilter === 'all' || taskStatus === statusFilter);
+            const matchesPriority = (priorityFilter === 'all' || taskPriority === priorityFilter);
+            const matchesDueDate = (dueDateFilter === '' || taskDueDate === dueDateFilter);
+            const matchesAssignedUser = (assignedUserFilter === 'all' || taskAssignedTo === assignedUserFilter);
+
+            if (matchesStatus && matchesPriority && matchesDueDate && matchesAssignedUser) {
+                task.style.display = 'block';
+            } else {
+                task.style.display = 'none';
+            }
+        });
+    }
+
+    // Attach event listeners to filters
+    document.getElementById('status-filter').addEventListener('change', filterTasks);
+    document.getElementById('priority-filter').addEventListener('change', filterTasks);
+    document.getElementById('due-date-filter').addEventListener('change', filterTasks);
+    document.getElementById('assigned-user-filter').addEventListener('change', filterTasks);
+
+    // Clear filters
+    document.getElementById('clear-filters').addEventListener('click', () => {
+        document.getElementById('status-filter').value = 'all';
+        document.getElementById('priority-filter').value = 'all';
+        document.getElementById('due-date-filter').value = '';
+        document.getElementById('assigned-user-filter').value = 'all';
+        filterTasks();
+    });
+
+    // Open Invite Member Modal
+    function openInviteMemberModal() {
+        document.getElementById('inviteMemberModal').style.display = 'flex';
+    }
+
+    // Close Invite Member Modal
+    function closeInviteMemberModal() {
+        document.getElementById('inviteMemberModal').style.display = 'none';
+    }
+
+    // Attach event listener to the Invite Member button
+    document.getElementById('invite-member-button').addEventListener('click', openInviteMemberModal);
+
+    // Close modal when clicking outside of it
+    window.addEventListener('click', (event) => {
+        const modal = document.getElementById('inviteMemberModal');
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+
+        // Open View Dependency Modal
+        function openViewDependencyModal(taskId) {
+        fetch(`/get-task-dependencies/${taskId}/`)
+            .then(response => response.json())
+            .then(data => {
+                const dependencyList = document.getElementById('dependency-list');
+                const dependencySelect = document.getElementById('dependency-select');
+
+                // Clear existing content
+                dependencyList.innerHTML = '';
+                dependencySelect.innerHTML = '';
+
+                // Populate current dependencies
+                if (data.dependencies.length > 0) {
+                    data.dependencies.forEach(dep => {
+                        const li = document.createElement('li');
+                        li.textContent = dep.title;
+                        dependencyList.appendChild(li);
+                    });
+                } else {
+                    const li = document.createElement('li');
+                    li.textContent = 'No dependencies set for this task.';
+                    li.classList.add('no-dependencies');
+                    dependencyList.appendChild(li);
+                }
+
+                // Populate available tasks for updating dependencies
+                data.all_tasks.forEach(task => {
+                    const option = document.createElement('option');
+                    option.value = task.id;
+                    option.textContent = task.title;
+                    dependencySelect.appendChild(option);
+                });
+
+                // Set the form action URL
+                document.getElementById('update-dependencies-form').action = `/update-task-dependencies/${taskId}/`;
+
+                // Display the modal
+                document.getElementById('viewTaskDependencies').style.display = 'flex';
+            })
+            .catch(error => {
+                console.error('Error fetching task dependencies:', error);
+            });
+    }
+
+    // Close View Dependency Modal
+    function closeViewDependencyModal() {
+        document.getElementById('viewTaskDependencies').style.display = 'none';
+    }
+
+    function openModal(taskId) {
+        console.log(
+            taskId
+        )
+        document.getElementById(`shareTaskModal-${taskId}`).style.display = 'flex';
+    }
+
+    function closeModal(taskId) {
+        document.getElementById(`shareTaskModal-${taskId}`).style.display = 'none';
+    }
+
+    function openReassignModal(taskId) {
+        // Update the form action URL with the task ID
+        const form = document.getElementById('reassignForm');
+        form.action = `/tasks/${taskId}/reassign/`;
+
+        // Load the reassign form dynamically
+        fetch(`/tasks/${taskId}/reassign/`)
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('reassignFormContent').innerHTML = html;
+            });
+
+        // Display the modal
+        document.getElementById('reassignModal').style.display = 'block';
+    }
+
+    // Function to close the reassign modal
+    function closeReassignModal() {
+        document.getElementById('reassignModal').style.display = 'none';
+    }
+
+    // Close the modal if the user clicks outside of it
+    window.onclick = function(event) {
+        const modal = document.getElementById('reassignModal');
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    };
+
+    function openEscalateModal(taskId) {
+        // Update the form action URL with the task ID
+        const form = document.getElementById('escalateForm');
+        form.action = `/tasks/escalate/${taskId}/`;
+
+        // Load the escalate form dynamically
+        fetch(`/tasks/escalate/${taskId}/`)
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('escalateFormContent').innerHTML = html;
+            });
+
+        // Display the modal
+        document.getElementById('escalateModal').style.display = 'flex';
+    }
+
+    // Function to close the escalate modal
+    function closeEscalateModal() {
+        document.getElementById('escalateModal').style.display = 'none';
+    }
+
+
+    // Function to fetch and display team suggestions
+function fetchAndDisplayTeamSuggestions(teamId) {
+    const loader = document.getElementById('teamLoader');
+    const suggestionsList = document.getElementById('teamSuggestionsList');
+    const teamTaskSuggestionsModals = document.getElementById('teamTaskSuggestionsModal');
+
+    loader.style.display = 'block';
+    suggestionsList.style.display = 'none';
+    teamTaskSuggestionsModals.style.display = 'flex';
+
+    fetch(`/teams/${teamId}/suggestions/`, {
+        method: 'GET',
+        headers: {
+            'Accept': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            populateTeamForm(data.form_data)
+            populateTeamSuggestions(data.suggestions);
+            loader.style.display = 'none';
+            suggestionsList.style.display = 'block';
+        } else {
+            console.error('Failed to load team data:', data);
+        }
+    })
+    .catch(error => {
+        console.error('Error fetching team data:', error);
+    });
+}
+
+// Populate team form fields
+function populateTeamForm(formData) {
+    document.getElementById('monthly_goal').value = formData.monthly_goal || '';
+    document.getElementById('yearly_goal').value = formData.yearly_goal || '';
+    document.getElementById('weekly_goal').value = formData.yearly_goal || '';
+    document.getElementById('vision').value = formData.vision || '';
+}
+
+
+// Populate team suggestions list
+// Function to populate team suggestions list
+function populateTeamSuggestions(suggestions) {
+    const suggestionsList = document.getElementById('teamSuggestionsList');
+    suggestionsList.innerHTML = '';
+
+    if (suggestions && suggestions.length > 0) {
+        suggestions.forEach(suggestion => {
+            const li = document.createElement('li');
+            li.textContent = suggestion;
+
+            const addButton = document.createElement('button');
+            addButton.textContent = '➕';
+            addButton.classList.add('add-task-btn');
+            addButton.onclick = () => openAddTeamTaskModal(suggestion.slice(2));
+
+            li.appendChild(addButton);
+            suggestionsList.appendChild(li);
+        });
+    } else {
+        suggestionsList.innerHTML = '<li>No suggestions available.</li>';
+    }
+}
+
+function closeTeamTaskModal(){
+    const teamTaskSuggestionsModals = document.getElementById('teamTaskSuggestionsModal');
+    teamTaskSuggestionsModals.style.display="none"    
+
+}
+
+// Open the Add Task Modal and set title
+// Open the Add Task Modal and set title
+function openAddTeamTaskModal(suggestion = "") {
+    const taskModal = document.getElementById('taskModal');
+    const titleInput = taskModal.querySelector('input[name="title"]');
+
+    // Display the modal
+    taskModal.style.display = 'flex';
+
+    // Set the input value and make it non-editable if a suggestion is provided
+    if (titleInput) {
+        titleInput.value = suggestion;
+     
+    }
+}
+
+
+// Open the Add Task Modal and set title
+// Open the Add Task Modal and set title
+function    openAddTeamTaskModal(suggestion = "") {
+    const taskModal = document.getElementById('taskModal');
+    const titleInput = taskModal.querySelector('input[name="title"]');
+
+    // Display the modal
+    taskModal.style.display = 'flex';
+
+    // Set the input value and make it non-editable if a suggestion is provided
+    if (titleInput) {
+        titleInput.value = suggestion;
+     
+    }
+}
+
+
+// Close Add Task Modal
+function closeAddTeamTaskModal() {
+    console.log("closing modal")
+    document.getElementById('taskModal').style.display = 'none';
+    const loader = document.getElementById('teamLoader');
+    const spinner = document.getElementById('loading-spinner');
+    if (spinner) {
+        spinner.style.display = 'none'; // Hide the spinner
+        spinner.classList.remove('show'); // Ensure class is removed
+    }
+
+    loader.style.display = 'none';
+}
+
+function submitTeamGoalsForm(teamId) {
+    const monthlyGoal = document.getElementById('monthly_goal').value;
+    const yearlyGoal = document.getElementById('yearly_goal').value;
+    const weeklyGoal = document.getElementById('weekly_goal').value;
+    const vision = document.getElementById('vision').value;
+
+    fetch(`/teams/${teamId}/suggestions/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken(),
+        },
+        body: JSON.stringify({ monthly_goal: monthlyGoal, yearly_goal: yearlyGoal, vision: vision,weekly_goal: weeklyGoal }),
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            alert('Goals updated successfully!');
+            // Optionally hide modal or refresh data here
+        } else {
+            alert(`Error: ${data.message}`);
+        }
+    })
+    .catch(error => {
+        console.error('Error submitting data:', error);
+    });
+}
+
+function submitTaskForm() {
+    const formData = {
+    title: document.getElementById("title").value,
+    description: document.getElementById("description").value,
+    due_date: document.getElementById("due_date").value,
+    priority: document.getElementById("priority").value,
+    category: document.getElementById("category").value,
+    status: document.getElementById("status").value,
+    assigned_to: document.getElementById("assigned_to").value,
+    team_id:'{{ team.id}}'
+};
+
+
+    fetch("/add-task/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert("Task created successfully!");
+            location.reload();
+        } else {
+            alert("Failed to create task: " + result.message);
+        }
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        alert("An error occurred while creating the task.");
+    });
+}
+
+function closeTaskModal() {
+    document.getElementById("taskModal").style.display = "none";
+}
+
+
+// Helper to get CSRF token
+function getCSRFToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]').value;
+}
+
+
+// Get CSRF Token
+function getCSRFToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]').value;
+}
+
+// Toggle the display of the team goal form
+function toggleTeamGoalForm() {
+    const form = document.getElementById('teamGoalsForm');
+    form.style.display = (form.style.display === 'none' || form.style.display === '') ? 'block' : 'none';
+}
+
+
+    // Close the modal if the user clicks outside of it
+    window.onclick = function(event) {
+        const modal = document.getElementById('escalateModal');
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    };
+</script>
+
+{% endblock %}  

@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debug-pod
+  namespace: todolist
+spec:
+  serviceAccountName: todolist-app
+  containers:
+  - name: debug
+    image: 782696281574.dkr.ecr.ap-south-1.amazonaws.com/share-task-web:latest
+    command: ["/bin/bash", "-c", "sleep 3600"]
+    envFrom:
+    - configMapRef:
+        name: django-config
+    - secretRef:
+        name: django-secrets
+    env:
+    - name: POSTGRES_HOST
+      value: postgres-service

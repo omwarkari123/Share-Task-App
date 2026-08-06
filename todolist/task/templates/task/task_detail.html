@@ -1,0 +1,564 @@
+{% extends 'task/base.html' %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Details</title>
+    <style>
+        /* Reset default margin and padding */
+/* Reset default margin and padding */
+body, h1, h2, h3, p, ul, li {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* General Styles */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #fafafa;
+    color: #333;
+    line-height: 1.6;
+}
+
+.task-detail-content {
+    display: flex;
+    flex-direction: column;
+    margin-top: 80px;
+    height: 88vh;
+    overflow: hidden;
+}
+
+.task-detail-content {
+    flex-grow: 1;
+    padding: 1rem;
+    margin-left: 70px; /* Adjust based on sidebar width */
+    overflow-y: auto;
+}
+
+/* Header Styles */
+.task-detail h1 {
+    font-size: 1.5rem;
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.task-detail p {
+    font-size: 0.9rem;
+    color: #555;
+    margin: 0.5rem 0;
+}
+
+.task-detail img, .task-detail video {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 1rem 0;
+}
+
+/* Completion Details Section */
+.completion-detail {
+    margin: 1rem 0;
+    padding: 1rem;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.completion-detail h2 {
+    font-size: 1.2rem;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.completion-detail pre {
+    max-height: 400px; /* Set a specific height */
+    overflow-y: auto; /* Enable vertical scrolling */
+    padding: 0.5rem;
+    background-color: #2c3e50; /* Light background */
+    color: white;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    white-space: pre-wrap; /* Preserve whitespace and wrap text */
+    word-wrap: break-word; /* Break long words */
+}
+
+/* Custom Scrollbar Styles */
+.completion-detail pre::-webkit-scrollbar {
+    width: 8px; /* Width of the scrollbar */
+}
+
+.completion-detail pre::-webkit-scrollbar-track {
+    background: #f1f1f1; /* Light gray track */
+    border-radius: 4px; /* Rounded corners */
+}
+
+.completion-detail pre::-webkit-scrollbar-thumb {
+    background: #888; /* Dark gray thumb */
+    border-radius: 4px; /* Rounded corners */
+}
+
+.completion-detail pre::-webkit-scrollbar-thumb:hover {
+    background: #555; /* Darker gray on hover */
+}
+
+/* Subtasks Section */
+.subtask {
+    margin: 1rem 0;
+}
+
+.subtask h3 {
+    font-size: 1.2rem;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.subtask ul {
+    list-style: none;
+    padding: 0;
+}
+
+.subtask li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.subtask input[type="checkbox"] {
+    cursor: pointer;
+}
+
+/* Notes Section */
+.notes-section {
+    margin: 1rem 0;
+}
+
+.notes-section h3 {
+    font-size: 1.2rem;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.notes-list {
+    list-style: none;
+    padding: 0;
+}
+
+.note-item {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.note-item p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.note-item small {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+/* Activity Log Section */
+.activity-log {
+    margin: 1rem 0;
+}
+
+.activity-log h3 {
+    font-size: 1.2rem;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.activity-log ul {
+    list-style: none;
+    padding: 0;
+}
+
+.activity-log li {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.activity-log li strong {
+    font-size: 0.9rem;
+}
+
+.activity-log li small {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+/* Comments Section */
+.comments-section {
+    margin: 1rem 0;
+}
+
+.comments-section h2 {
+    font-size: 1.2rem;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.comments-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.comments-section li {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.comments-section li strong {
+    font-size: 0.9rem;
+}
+
+.comments-section li small {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+/* Buttons */
+button, .submit-button {
+    padding: 0.5rem 1rem;
+    background-color: #1abc9c;
+    width: 20%;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.3s ease;
+}
+
+button:hover, .submit-button:hover {
+    background-color: #16a085;
+}
+
+/* Form Styles */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+form textarea {
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    resize: vertical;
+}
+
+/* Container for Two Columns */
+.two-column-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem; /* Space between columns */
+}
+
+/* Left Column */
+.left-column {
+    flex: 1 1 60%; /* Takes 60% of the width */
+    max-width: 60%; /* Ensures it doesn't exceed 60% */
+}
+
+/* Right Column */
+.right-column {
+    flex: 1 1 35%; /* Takes 35% of the width */
+    max-width: 35%; /* Ensures it doesn't exceed 35% */
+}
+
+a.button-link {
+    display: inline-block;
+    padding: 8px 16px;
+    background-color: #2c3e50; /* Background color */
+    color: white; /* Text color */
+    border-radius: 5px; /* Rounded corners */
+    text-align: center;
+    text-decoration: none; /* Remove underline */
+    transition: background-color 0.3s ease; /* Smooth background transition */
+}
+
+a.button-link:hover {
+    background-color: #203952; /* Darker background on hover */
+}
+
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .task-detail-content {
+        margin-left: 0;
+        margin-top: 40px;
+        padding: 0.5rem;
+        
+    }
+
+    .task-detail h1 {
+        font-size: 1.2rem;
+    }
+
+    .task-detail p {
+        font-size: 0.8rem;
+    }
+
+    .subtask h3, .notes-section h3, .activity-log h3, .comments-section h2 {
+        font-size: 1rem;
+    }
+
+    .subtask li, .note-item, .activity-log li, .comments-section li {
+        font-size: 0.8rem;
+    }
+
+    button, .submit-button {
+        font-size: 0.8rem;
+    }
+
+    form textarea {
+        font-size: 0.8rem;
+    }
+    
+    .left-column, .right-column {
+        flex: 1 1 100%; /* Full width on smaller screens */
+        max-width: 100%; /* Full width on smaller screens */
+    }
+}
+    </style>
+</head>
+<div class="task-detail-content">
+    <div class="task-detail">
+        <h1>{{ task.title }}</h1>
+        {% if task.completion_details.uploaded_image %}
+                    <h3>Image</h3>
+                    <img src="{{ task.completion_details.uploaded_image.url }}" alt="Completion Image">
+                {% endif %}
+            
+                {% if task.completion_details.uploaded_file %}
+                    <h3>Video/File</h3>
+                    <video controls>
+                        <source src="{{ task.completion_details.uploaded_file.url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                {% endif %}
+
+        
+                {% if task.status == "completed" %}
+                <!-- Display task completion details -->
+                <div class="completion-detail">
+                    <h2>Task Completion Details</h2>
+                    <p><strong>Details:</strong></p>
+                    <pre>{{ task.completion_details.completion_details }}</pre>
+                </div>
+            {% endif %}
+    
+ 
+            <div class="two-column-layout">
+                <!-- Left Column -->
+                <div class="left-column">
+                    <!-- Task Details -->
+                    <p><strong>Status:</strong> {{ task.status }}</p>
+                    <p><strong>Description:</strong> {{ task.description }}</p>
+                    <button onclick="getAiProcedure({{ task.id }})">AI Procedure</button>
+                    <p id="procedure-{{ task.id }}"></p>
+                    <form action="{% url 'ai_task_management' task.id %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="task_id" value="{{ task.id }}">
+                        <textarea name="procedure" placeholder="Enter procedure details here" value="{{ task.procedure }}"></textarea>
+                        <button type="submit">Manage task with AI</button>
+                    </form>
+                    <p><strong>Priority:</strong> {{ task.get_priority_display }}</p>   
+                    <p><strong>Due Date:</strong> {{ task.due_date }}</p>  
+                    <p><strong>Created At:</strong> {{ task.created_at }}</p>
+            
+                    <!-- Subtasks -->
+                    <div class="subtask">
+                        <h3>Subtasks</h3>
+                        <ul>
+                            {% for subtask in subtasks %}
+                                <li>
+                                    <form method="post" action="{% url 'toggle_subtask' subtask.id %}">
+                                        {% csrf_token %}
+                                        <input type="checkbox" onchange="this.form.submit();" {% if subtask.completed %}checked{% endif %}>
+                                        {{ subtask.title }}
+                                    </form>
+                                </li>
+                            {% empty %}
+                                <li>No subtasks added yet.</li>
+                            {% endfor %}
+                        </ul>
+
+                        {% if task.user == request.user %}
+                        <h4>Add Subtask</h4>
+                        <form method="post" action="{% url 'add_subtask' task.id %}">
+                            {% csrf_token %}
+                            {{ subtask_form.as_p }}
+                            <button type="submit">Add Subtask</button>
+                        </form>
+                    {% endif %}
+                    
+                       
+                    </div>
+
+                    {% if task.user == request.user %}
+                        <div class="add-note-section">
+                            <h3>Add a Note</h3>
+                            <form method="POST" action="{% url 'add_task_note' task.id %}">
+                                {% csrf_token %}
+                                {{ form.as_p }}
+                                <button type="submit" class="submit-button">Add Note</button>
+                            </form>
+                        </div>
+                    {% endif %}
+            
+                    <!-- Notes -->
+                    
+                
+                    <!-- Display Existing Notes -->
+                    <div class="notes-section">
+                        <h3>Notes</h3>
+                        {% if task.task_notes.all %}
+                            <ul class="notes-list">
+                                {% for note in task.task_notes.all %}
+                                    <li class="note-item">
+                                        <p>{{ note.note_text }}</p>
+                                        <small>Added by {{ note.user.username }} on {{ note.created_at|date:"F j, Y, g:i a" }}</small>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p>No notes added yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            
+                <!-- Right Column -->
+                <div class="right-column">
+                    <!-- Activity Log -->
+                    <div class="activity-log">
+                        <h3>Activity Log</h3>
+                        <ul>
+                            {% for log in task.activity_logs.all %}
+                                <li>
+                                    <strong>{{ log.user.username }}</strong> {{ log.action }}:
+                                    <span>{{ log.details }}</span>
+                                    <small>{{ log.timestamp }}</small>
+                                </li>
+                            {% empty %}
+                                <li>No activity yet.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+            
+                    <!-- Comments -->
+                    <div class="comments-section">
+                        <h2>Comments</h2>
+                        <ul>
+                            {% for comment in comments %}
+                                <li>
+                                    <strong>{{ comment.user.username }}</strong>: {{ comment.text }}
+                                    <br><small>{{ comment.created_at }}</small>
+                                </li>
+                            {% empty %}
+                                <li>No comments yet.</li>
+                            {% endfor %}
+                        </ul>
+                        {% if task.user == request.user %}
+                        <!-- Add Comment Form -->
+                        <form method="post">
+                            {% csrf_token %}
+                            {{ comment_form.as_p }}
+                            <button type="submit" name="add_comment">Add Comment</button>
+                        </form>
+                        {% endif %}
+                    </div>
+            
+                    <!-- Task Completion Details -->
+                    {% if task.status == "completed" %}
+                        <div class="completion-detail">
+                            {% if task.user and task.user != request.user %}
+                                <h3>Task Completed By: {{ task.user.username }}</h3>
+                                <!-- Chat Button -->
+                                <a class="button-link" href="{% url 'chat' task.id %}?receiver_id={{task.user.id}}" class="chat-button">Chat with {{ task.user.username }}</a>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <!-- Edit Task Section -->
+                        {% if task.user == request.user %}
+                            <button id="editBtn" onclick="toggleEditForm()">Edit Task</button>
+                            {% if request.user.subscription.is_subscription_valid %}
+                                <div id="editForm" style="display:none;">
+                                    <h2>Edit Task</h2>
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        {{ form.as_p }}
+                                        <button type="submit" name="edit_task">Save Changes</button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <div class="subscription-required">
+                                    <h1>Subscription Required</h1>
+                                    <p>You need an active subscription to edit tasks.</p>
+                                    <a href="{% url 'create_subscription' %}">Subscribe Now</a>
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    {% endif %}
+            
+                    <!-- Back Link -->
+                
+                </div>
+            </div>
+
+        <div class="back-link">
+            <a class="button-link" href="{% url 'home' %}">Back to Task List</a>
+        </div>
+    </div>
+
+    <script>
+        function getAiProcedure(taskId) {
+            fetch(`/generate-ai-procedure/${taskId}/`)
+              .then(response => response.json())
+              .then(data => {
+                document.getElementById(`procedure-${taskId}`).innerText = data.procedure;
+              })
+              .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to generate procedure.');
+              });
+        }
+
+        function toggleEditForm() {
+            var editForm = document.getElementById("editForm");
+            var editBtn = document.getElementById("editBtn");
+            
+            if (editForm.style.display === "none") {
+                editForm.style.display = "block";
+                editBtn.innerHTML = "Cancel Edit";  // Change button text
+            } else {
+                editForm.style.display = "none";
+                editBtn.innerHTML = "Edit Task";  // Reset button text
+            }
+        }
+    </script>
+</div>
+</html>
+{% endblock %}

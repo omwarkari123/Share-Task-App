@@ -1,0 +1,1171 @@
+{% extends 'task/base.html' %}
+
+{% block content %}
+
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+    {% load custom_filters %}
+    <style>
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Vibrant Color Palette */
+        :root {
+            --primary: #1abc9c;
+            --primary-dark: #16a085;
+            --secondary: #3498db;
+            --accent: #f1c40f;
+            --danger: #e74c3c;
+            --success: #2ecc71;
+            --text: #2c3e50;
+            --light-bg: #f8f9fa;
+            --card-bg: #ffffff;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(26, 188, 156, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(26, 188, 156, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(26, 188, 156, 0.5); }
+        }
+
+        /* Profile Main Container */
+        .profile-main {
+            height: 100vh;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%);
+            padding: 20px;
+        }
+
+        .pomodoro-counter {
+    background-color: #f8f9fa;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 10px;
+}
+
+.pomodoro-counter i {
+    color: #1abc9c;
+}
+
+        /* Flex Container */
+        .flex-container {
+            display: flex;
+            gap: 20px;
+            height: 100%;
+        }
+
+        /* Left Section */
+        .left-section {
+            flex: 1;
+            max-width: 400px;
+            overflow-y: auto;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        /* Right Section */
+        .right-section {
+            flex: 2;
+            overflow-y: auto;
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Profile Picture */
+        .profile-picture-container {
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .profile-picture {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(26, 188, 156, 0.3);
+        }
+
+        .profile-picture:hover {
+            transform: scale(1.05);
+            border-color: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        /* Level Indicator */
+        .level-indicator {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: var(--accent);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 2px solid white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Score Display */
+        .user-score {
+            font-size: 1.5em;
+            color: var(--primary);
+            margin: 10px 0;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .user-score::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background: var(--primary);
+            margin: 5px auto;
+            border-radius: 3px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            color: var(--text);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            border-radius: 5px;
+            transition: width 1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.1) 0%,
+                rgba(255, 255, 255, 0.4) 50%,
+                rgba(255, 255, 255, 0.1) 100%
+            );
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Badges Section */
+        .badges-section {
+            margin: 30px 0;
+        }
+
+        .badges-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .badge {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 1.5em;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .badge.locked {
+            background: #e0e0e0;
+            filter: grayscale(100%);
+        }
+
+        .badge:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .badge img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .badge-tooltip {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--text);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .badge:hover .badge-tooltip {
+            opacity: 1;
+        }
+
+        /* Streak Counter */
+        .streak-counter {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .streak-icon {
+            font-size: 1.8em;
+            margin-right: 10px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .streak-count {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        /* Buttons */
+        .edit-button, .logout-button {
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+            border: none;
+            width: 100%;
+        }
+
+        .edit-button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(26, 188, 156, 0.3);
+        }
+
+        .edit-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(26, 188, 156, 0.4);
+        }
+
+        .logout-button {
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+            color: white;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .logout-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Toggle Buttons */
+        .toggle-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .toggle-button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            background: #e0e0e0;
+            color: var(--text);
+        }
+
+        .toggle-button.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(26, 188, 156, 0.3);
+        }
+
+        .toggle-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Activity Calendar */
+        .calendar {
+            display: grid;
+            grid-template-rows: repeat(7, 15px);
+            grid-auto-flow: column;
+            gap: 4px;
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        .calendar-header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .day {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .day:hover {
+            transform: scale(1.2);
+        }
+
+        .day.today {
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 0 2px white inset;
+        }
+
+        .day.green { background: var(--primary); }
+        .day.dark-green { background: var(--primary-dark); }
+        .day.yellow { background: var(--accent); }
+
+        /* Analytics Cards */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .analytics-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .analytics-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .analytics-icon {
+            font-size: 2.5em;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .analytics-card h3 {
+            font-size: 1.1em;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .analytics-card p {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Daily Challenge */
+        .daily-challenge {
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .daily-challenge::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            animation: rotate 15s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .challenge-title {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .challenge-description {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .challenge-reward {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .reward-badge {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .reward-points {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .challenge-button {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .challenge-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Achievement Popup */
+        .achievement-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            z-index: 1000;
+            transform: translateX(120%);
+            transition: transform 0.5s ease;
+        }
+
+        .achievement-popup.show {
+            transform: translateX(0);
+        }
+
+        .achievement-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5em;
+            color: white;
+        }
+
+        .achievement-text h4 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .achievement-text p {
+            color: var(--text);
+            font-size: 0.9em;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .flex-container {
+                flex-direction: column;
+            }
+
+            .left-section, .right-section {
+                max-width: 100%;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .profile-picture {
+                width: 100px;
+                height: 100px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toggle-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+
+<body>
+<div class="profile-main">
+    <!-- Achievement Popup (hidden by default) -->
+    <div class="achievement-popup" id="achievementPopup">
+        <div class="achievement-icon">
+            <i class="fas fa-trophy"></i>
+        </div>
+        <div class="achievement-text">
+            <h4>New Achievement Unlocked!</h4>
+            <p>You've earned the "Task Master" badge</p>
+        </div>
+    </div>
+
+    <div class="flex-container">
+        <!-- Left Section: Profile Details -->
+        <div class="left-section">
+            <div class="card">
+                <div class="profile-picture-container">
+                    {% if user.profile_picture %}
+                        <img class="profile-picture" src="{{ user.profile_picture.url }}" alt="{{ user.username }}'s Profile Picture">
+                    {% else %}
+                        <img class="profile-picture" src="https://res.cloudinary.com/ddw1upvx3/image/upload/v1744618924/download_pwgfmv.png" alt="Default Profile Picture">
+                    {% endif %}
+                    <div class="level-indicator" title="Your Level">5</div>
+                </div>
+
+                <h1>{{ user.username }}</h1>
+                <p class="user-score">{{ user.score }} XP</p>
+
+                <!-- Progress to next level -->
+                
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Level {{ level }}</span>
+                        <span>{{ user.score }} XP / {{ xp_required }} XP</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ progress|floatformat:0 }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="pomodoro-counter">
+                    <i class="fas fa-clock"></i> Pomodoros: {{ user.pomodoro_count }}
+                </div>
+                
+
+
+
+                <!-- Current Badge -->
+                <div class="badges-section">
+                    <h3>Current Badge</h3>
+                    <div class="badges-container">
+                        <div class="badge" title="{{ user_badges.last.badge.name }}">
+                            <img src="{{ user_badges.last.badge.icon.url}}" alt="{{ user_badges.last.badge.name }}">
+                            <div class="badge-tooltip">{{ user_badges.last.badge.name }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Streak Counter -->
+                <div class="streak-counter">
+                    <div class="streak-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="streak-count">
+                        7 day streak
+                    </div>
+                </div>
+
+                <!-- Edit Button -->
+                <button class="edit-button" onclick="openProfileEditModal()">
+                    <i class="fas fa-edit"></i> Edit Profile
+                </button>
+
+                <!-- Logout Button -->
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button class="logout-button" type="submit">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Section: Activity and Analytics -->
+        <div class="right-section">
+            <!-- Toggle Buttons -->
+            <div class="toggle-buttons">
+                <button id="analyticsButton" class="toggle-button active" onclick="showAnalytics()">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </button>
+                <button id="activityButton" class="toggle-button" onclick="showActivity()">
+                    <i class="fas fa-calendar-alt"></i> Activity
+                </button>
+                <button id="achievementsButton" class="toggle-button" onclick="showAchievements()">
+                    <i class="fas fa-trophy"></i> Achievements
+                </button>
+            </div>
+
+            <!-- Daily Challenge -->
+            <!-- Replace the existing daily challenge div with this -->
+<div class="daily-challenge" id="daily-challenge-container">
+    <h3 class="challenge-title">Loading challenge...</h3>
+</div>
+            
+
+            <!-- Activity Section -->
+            <div id="activitySection" class="card">
+                <h2><i class="fas fa-calendar-alt"></i> Activity Calendar</h2>
+                <div class="calendar-header">
+                    <span>{{ previous_month|date:"F Y" }}</span>
+                    <span>{{ current_month|date:"F Y" }}</span>
+                </div>
+                <div class="calendar">
+                    {% for date in dates %}
+                        <div class="day 
+                            {% if color_map|get_item:date == 'green' %}
+                                green
+                            {% elif color_map|get_item:date == 'dark_green' %}
+                                dark-green
+                            {% elif color_map|get_item:date == 'yellow' %}
+                                yellow
+                            {% endif %}
+                            {% if date == today %}today{% endif %}" 
+                            title="{{ date }}">
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <h2><i class="fas fa-comments"></i> Recent Feedback</h2>
+                {% if feedbacks %}
+                    {% for feedback in feedbacks %}
+                        <div class="review-card">
+                            <div class="rating-stars">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= feedback.rating %}
+                                        <i class="fas fa-star" style="color: #FFD700;"></i>
+                                    {% else %}
+                                        <i class="far fa-star" style="color: #FFD700;"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <p class="comment">"{{ feedback.comment }}"</p>
+                            <p class="timestamp">{{ feedback.created_at|date:"F j, Y" }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>No feedback yet. Complete tasks to receive feedback!</p>
+                {% endif %}
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="analyticsSection" class="card">
+                <h2><i class="fas fa-chart-pie"></i> Your Productivity Analytics</h2>
+                
+                <div class="analytics-grid">
+                    <!-- Total Tasks Card -->
+                    <div class="analytics-card">
+                        <div class="analytics-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="analytics-content">
+                            <h3>Total Tasks</h3>
+                            <p id="totalTasks">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Completed Tasks Card -->
+                    <div class="analytics-card">
+                        <div class="analytics-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="analytics-content">
+                            <h3>Completed</h3>
+                            <p id="completedTasks">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Overdue Tasks Card -->
+                    <div class="analytics-card">
+                        <div class="analytics-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="analytics-content">
+                            <h3>Overdue</h3>
+                            <p id="overdueTasks">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Average Time Card -->
+                    <div class="analytics-card">
+                        <div class="analytics-icon">
+                            <i class="fas fa-stopwatch"></i>
+                        </div>
+                        <div class="analytics-content">
+                            <h3>Avg. Time</h3>
+                            <p id="averageTime">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bars -->
+                <h3><i class="fas fa-chart-bar"></i> Completion Rate</h3>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Completion Rate</span>
+                        <span id="completedPercentage">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="completedProgress" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Task Categories Chart -->
+                <!-- <h3><i class="fas fa-chart-pie"></i> Task Categories</h3>
+                <canvas id="taskCategoriesChart" height="200"></canvas> -->
+            </div>
+
+            <!-- Achievements Section -->
+            <div id="achievementsSection" class="card" style="display: none;">
+                <h2><i class="fas fa-trophy"></i> Your Achievements</h2>
+                
+                <div class="badges-section">
+                    <h3>Unlocked Badges</h3>
+                    <div class="badges-container">
+                        {% for badge in user_badges %}
+                            <div class="badge">
+                                <img src="{{ user_badges.last.badge.icon.url}}" alt="{{ user_badges.last.badge.name }}">
+                                <div class="badge-tooltip">{{ badge.badge.name }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="badges-section">
+                    <h3>Next Badges to Earn</h3>
+                    <div class="badges-container">
+                        {% for badge in locked_badges %}
+                            <div class="badge locked">
+                                <i class="fas fa-lock"></i>
+                                <div class="badge-tooltip">{{ badge.name }} ({{ badge.requirement }})</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Profile Update -->
+    <div id="editModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Profile</h2>
+                <button class="close-button" onclick="closeProfileEditModal()">&times;</button>
+            </div>
+            <form class="modal-body" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" value="{{ user.username }}" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" value="{{ user.email }}" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="profile_picture">Profile Picture:</label>
+                    <input type="file" id="profile_picture" name="profile_picture" class="form-input">
+                </div>
+                <button type="submit" class="submit-button">Update Profile</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Function to show achievement popup
+    function showAchievementPopup() {
+        const popup = document.getElementById('achievementPopup');
+        popup.classList.add('show');
+        
+        // Hide after 5 seconds
+        setTimeout(() => {
+            popup.classList.remove('show');
+        }, 5000);
+    }
+
+// Function to fetch and display daily challenge
+function fetchDailyChallenge() {
+    fetch('/user/api/daily-challenges/')  // Update this endpoint to match your Django URL
+        .then(response => {
+            if (!response.ok) throw new Error('Failed to fetch challenge');
+            return response.json();
+        })
+        .then(data => {
+            const container = document.getElementById('daily-challenge-container');
+            
+            if (data.error || !data.challenge) {
+                container.innerHTML = `
+                    <h3 class="challenge-title">No challenge available today</h3>
+                    <p class="challenge-description">Check back tomorrow for a new challenge!</p>
+                `;
+                return;
+            }
+
+            const challenge = data.challenge;
+            container.innerHTML = `
+                <h3 class="challenge-title">${challenge.title}</h3>
+                <p class="challenge-description">${challenge.description}</p>
+                <div class="challenge-reward">
+                    <div class="reward-badge">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="reward-points">+${challenge.reward} XP</div>
+                </div>
+                <button class="challenge-button" id="challenge-accept-btn" 
+                    ${challenge.accepted ? 'disabled' : ''}>
+                    ${challenge.accepted ? 'Challenge Accepted!' : 'Accept Challenge'}
+                </button>
+                ${challenge.progress ? `<div class="challenge-progress">Progress: ${challenge.progress}</div>` : ''}
+            `;
+
+            // Only add event listener if not yet accepted
+            if (!challenge.accepted) {
+                document.getElementById('challenge-accept-btn')
+                    .addEventListener('click', acceptChallenge);
+            }
+        })
+        .catch(error => {
+            console.error('Error loading daily challenge:', error);
+            document.getElementById('daily-challenge-container').innerHTML = `
+                <p>Error loading challenge. Please try again later.</p>
+            `;
+        });
+}
+
+// Function to accept the challenge
+function acceptChallenge() {
+    console.log("accept challenge")
+    const csrfToken = '{{ csrf_token }}';  // If using Django template rendering
+    const btn = document.getElementById('challenge-accept-btn');
+    btn.disabled = true;
+    
+    fetch('/user/api/accept-challenge/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        credentials: 'same-origin'
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Failed to accept challenge');
+        btn.textContent = 'Challenge Accepted!';
+        // Optionally show a success message
+    })
+    .catch(error => {
+        console.error('Error accepting challenge:', error);
+        btn.disabled = false;
+        alert('Failed to accept challenge. Please try again.');
+    });
+}
+
+fetchDailyChallenge()
+
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            // does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+    // Function to fetch and update analytics data
+    function fetchUserAnalytics() {
+        fetch('/user/api/user-analytics/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    console.error("Error:", data.error);
+                    return;
+                }
+
+                // Update analytics cards
+                document.getElementById("totalTasks").innerText = data.total_tasks;
+                document.getElementById("completedTasks").innerText = data.completed_tasks;
+                document.getElementById("overdueTasks").innerText = data.overdue_tasks;
+                
+                const averageTime = Math.round(data.average_completion_time);
+                document.getElementById("averageTime").innerText = averageTime > 0 ? 
+                    averageTime + " hrs" : "N/A";
+
+                // Update progress bar
+                const completedPercentage = data.total_tasks > 0 ? 
+                    (data.completed_tasks / data.total_tasks) * 100 : 0;
+                
+                document.getElementById("completedProgress").style.width = completedPercentage + "%";
+                document.getElementById("completedPercentage").innerText = Math.round(completedPercentage) + "%";
+
+                // Update task categories chart
+                updateTaskCategoriesChart(data.task_categories);
+            })
+            .catch(error => console.error("Error fetching analytics:", error));
+    }
+
+    // Function to update the task categories pie chart
+    function updateTaskCategoriesChart(categories) {
+        const ctx = document.getElementById('taskCategoriesChart').getContext('2d');
+        
+        // Destroy previous chart if it exists
+        if (window.taskCategoriesChart) {
+            window.taskCategoriesChart.destroy();
+        }
+
+        // Create new chart
+        window.taskCategoriesChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(categories),
+                datasets: [{
+                    data: Object.values(categories),
+                    backgroundColor: [
+                        '#1abc9c', '#3498db', '#9b59b6', '#e74c3c', 
+                        '#f1c40f', '#2ecc71', '#e67e22', '#34495e'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        }
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+    }
+
+    // Function to show sections
+    function showSection(sectionToShow) {
+        // Hide all sections
+        document.getElementById('activitySection').style.display = 'none';
+        document.getElementById('analyticsSection').style.display = 'none';
+        document.getElementById('achievementsSection').style.display = 'none';
+        
+        // Deactivate all buttons
+        document.getElementById('activityButton').classList.remove('active');
+        document.getElementById('analyticsButton').classList.remove('active');
+        document.getElementById('achievementsButton').classList.remove('active');
+        
+        // Show selected section and activate its button
+        document.getElementById(sectionToShow + 'Section').style.display = 'block';
+        document.getElementById(sectionToShow + 'Button').classList.add('active');
+        
+        // If showing analytics, fetch fresh data
+        if (sectionToShow === 'analytics') {
+            fetchUserAnalytics();
+        }
+    }
+
+    // Section toggle functions
+    function showActivity() { showSection('activity'); }
+    function showAnalytics() { showSection('analytics'); }
+    function showAchievements() { showSection('achievements'); }
+
+    // Modal functions
+    function openProfileEditModal() {
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeProfileEditModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    // Initialize page
+    window.onload = function() {
+        // Scroll calendar to current day
+        const calendar = document.querySelector('.calendar');
+        if (calendar) {
+            calendar.scrollLeft = calendar.scrollWidth;
+        }
+
+        // Show analytics by default
+        showAnalytics();
+
+        // Show a random achievement popup (demo purposes)
+        setTimeout(showAchievementPopup, 2000);
+
+        // Add hover effects to all badges
+        const badges = document.querySelectorAll('.badge');
+        badges.forEach(badge => {
+            badge.addEventListener('mouseenter', () => {
+                const tooltip = badge.querySelector('.badge-tooltip');
+                if (tooltip) {
+                    tooltip.style.opacity = '1';
+                }
+            });
+            badge.addEventListener('mouseleave', () => {
+                const tooltip = badge.querySelector('.badge-tooltip');
+                if (tooltip) {
+                    tooltip.style.opacity = '0';
+                }
+            });
+        });
+
+        // Daily challenge button
+        const challengeButton = document.querySelector('.challenge-button');
+        if (challengeButton) {
+            challengeButton.addEventListener('click', function() {
+                this.textContent = 'Challenge Accepted!';
+                this.style.background = 'var(--success)';
+                this.style.color = 'white';
+                
+                // Show achievement popup
+                setTimeout(showAchievementPopup, 1000);
+            });
+        }
+    };
+
+    
+</script>
+</body>
+</html>
+{% endblock %}
