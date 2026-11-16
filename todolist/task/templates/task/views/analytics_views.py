@@ -3,12 +3,10 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404
 from .models import Task, Team
 from user.models import CustomUser
-import google.generativeai as genai
+from ai_task_management.provider import GroqModel
 from user.forms import UserInterestGoalForm
 
-# Configure Gemini API
-genai.configure(api_key="AIzaSyAlvIwjLl9S5tr3IQa3RtZf0Li7i8wXHXg")
-model = genai.GenerativeModel('gemini-2.5-flash')
+model = GroqModel()
 
 @login_required
 def generate_task_suggestions(user, task_model=Task):

@@ -7,13 +7,10 @@ from django.conf import settings
 from .models import Task
 from chat.models import ChatAIMessage
 from user.models import CustomUser
-import openai
-from google import generativeai
+from ai_task_management.provider import GroqModel
 import re
 
-# Configure Gemini API
-generativeai.configure(api_key="AIzaSyAlvIwjLl9S5tr3IQa3RtZf0Li7i8wXHXg")
-model = generativeai.GenerativeModel('gemini-2.5-flash')
+model = GroqModel()
 from django.utils import timezone
 from django.db.models import Q
 
@@ -233,7 +230,7 @@ def convert_markdown_to_html(text):
     """Convert Markdown-like formatting to HTML for email compatibility."""
     text = re.sub(r'\*\*(.*?)\*\*', r'<b>\1</b>', text)  # Convert **bold** to <b>bold</b>
     text = re.sub(r'^- (.*?)$', r'<li>\1</li>', text, flags=re.MULTILINE)  # Convert - item to <li>item</li>
-    
+
     # Wrap bullet points in <ul> if any <li> exists
     if "<li>" in text:
         text = "<ul>" + text + "</ul>"
@@ -287,10 +284,7 @@ def send_daily_task_schedule():
     print("✅ Daily task schedules sent successfully! to",user.email)
 
 
-generativeai.configure(api_key="AIzaSyAlvIwjLl9S5tr3IQa3RtZf0Li7i8wXHXg")
-
-# Initialize the Gemini model
-model = generativeai.GenerativeModel('gemini-2.5-flash')
+model = GroqModel()
 
 from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -331,8 +325,8 @@ def generate_team_task_suggestions(team):
     response = model.generate_content(prompt)  # Replace with actual AI model call
     suggestions = response.text.strip().split('\n') if response and response.text else []
     suggestions = [s.strip() for s in suggestions if s.strip()]
-    return suggestions[:10] 
- 
+    return suggestions[:10]
+
 def generate_task_suggestions(user, task=Task):
     print("Generating task suggestions...")
     all_tasks = [task.title for task in task.objects.filter(user=user)]

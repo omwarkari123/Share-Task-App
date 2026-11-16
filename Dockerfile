@@ -1,40 +1,37 @@
-FROM python:3.12-slim
 
-# Environment variables
+# 1. Select the Python runtime
+FROM python:3.12.11-slim
+
+# 2. Prevent Python from writing .pyc files
 ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-ENV DJANGO_SETTINGS_MODULE=todolist.settings
 
-# Working directory
+# 3. Display Python logs immediately
+ENV PYTHONUNBUFFERED=1
+
+# 4. Set the working directory inside the container
 WORKDIR /app
 
-# System dependencies
-RUN apt-get update && apt-get install -y \
-    gcc \
+# 5. Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Python virtual environment
-RUN python -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
+# 6. Copy the Python requirements
+COPY todolist/requirements.txt /app/requirements.txt
 
-# Install Python dependencies
-COPY requirements.txt .
+# 7. Install Python dependencies
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
 
-RUN pip install --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+# 8. Copy Django application source code
+COPY todolist/ /app/
 
-# Copy application
-COPY todolist/ .
+# 9. Create a directory for collected static files
+RUN mkdir -p /app/staticfiles
 
-# Create non-root user
-RUN useradd --create-home --shell /bin/bash app && \
-    chown -R app:app /app
-
-USER app
-
-# Django port
+# 10. Expose the application port
 EXPOSE 8000
 
-# Run with Gunicorn
-CMD ["gunicorn", "todolist.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]
+# 11. Start Django using the ASGI server
+CMD ["daphne", "-b", "0.0.0.0", "-p", "8000", "todolist.asgi:application"]

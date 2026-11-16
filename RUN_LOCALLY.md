@@ -1,59 +1,47 @@
-# RUN LOCALLY
+# Run Locally
 
-## Step 1: Set Up a Virtual Environment
+From the repository root, create and activate a virtual environment:
 
-1. **Install virtualenv** if you haven't already:
-   ```bash
-   pip install virtualenv
-   ```
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+```wsl terminal 
+        python3 --version
+        py -m venv .venv
 
-2. **Create a virtual environment** in the project directory:
-   ```bash
-   virtualenv venv
-   ```
+#If the venv module is missing:
+        sudo apt update  
+        sudo apt install python3-venv -y
 
-3. **Activate the virtual environment**:
-   - On Windows:
-     ```bash
-     venv\Scripts\activate
-     ```
-   - On macOS and Linux:
-     ```bash
-     source venv/bin/activate
-     ```
 
-## Step 2: Install Dependencies
+# Create virtual environment
+         python3 -m venv .venv
 
-Make sure your virtual environment is activated, then run:
-```bash
-pip install -r requirements.txt
+# Activate virtual environment 
+         source .venv/bin/activate
+
+
 ```
 
-## Step 3: Configure Environment Variables
 
-Create a `.env` file in the root of the project and add the necessary environment variables. For example:
-```
-DATABASE_URL=your_database_url
-SECRET_KEY=your_secret_key
-DEBUG=True
-```
+Install the application dependencies and start Django:
 
-## Step 4: Run Database Migrations
-
-```bash
+```powershell
+cd todolist
+python -m pip install -r requirements.txt
 python manage.py migrate
+python manage.py runserver
 ```
 
-## Step 5: Start the Development Server
+Open `http://127.0.0.1:8000/`. The project defaults to SQLite for local
+development. To use AI-powered features, set a Groq API key in PowerShell
+before starting Django:
 
-Run the following command to start the server on port 8000:
-```bash
-python manage.py runserver 8000
+```powershell
+$env:GROQ_API_KEY = "your-groq-api-key"
 ```
 
-You should now be able to access the application at `http://127.0.0.1:8000/`.
-
-## Additional Notes
-
-- Make sure that your database server is running.
-- Check the `requirements.txt` file for any additional dependencies that may be needed.
+Groq's free access requires an account and is subject to its current usage
+limits. You can optionally set `GROQ_MODEL` to another model enabled for your
+account.

@@ -1,13 +1,11 @@
-import google.generativeai as genai
+from ai_task_management.provider import GroqModel
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from .models import Task
 import json
 
-# Configure Gemini API
-genai.configure(api_key="AIzaSyAlvIwjLl9S5tr3IQa3RtZf0Li7i8wXHXg")
-model = genai.GenerativeModel('gemini-2.5-flash')
+model = GroqModel()
 
 @login_required
 def get_ai_posts(request):
@@ -19,13 +17,13 @@ def get_ai_posts(request):
     User has recently planned or completed these tasks: {task_titles}.
 
     Generate **20 unique insights** based on these tasks. Each insight should be a complete post with a mix of and informative for user and encouraging motivating:
-    - A short story 
-    - Facts 
-    - A productivity thought 
-    - Practical knowledge 
-    - Motivational elements 
-    - Actionable tips 
-    - Scientific/psychological facts 
+    - A short story
+    - Facts
+    - A productivity thought
+    - Practical knowledge
+    - Motivational elements
+    - Actionable tips
+    - Scientific/psychological facts
 
     ### Response Format:
     Return a **valid JSON array** inside markdown triple backticks like this:
@@ -42,7 +40,7 @@ def get_ai_posts(request):
 
     try:
         response = model.generate_content(prompt)
-        ai_text = response.candidates[0].content.parts[0].text.strip()
+        ai_text = response.text.strip()
         json_text = ai_text.split("```")[1].strip()
         posts = json.loads(json_text)
     except (IndexError, json.JSONDecodeError, KeyError):
@@ -58,7 +56,7 @@ def get_ai_memes(request):
 
     prompt = f"""
     User has recently planned or completed these tasks: {task_titles}.
-    
+
     Generate **10 funny meme captions** based on these tasks. Captions should be:
     - Witty and humorous
     - Relatable to productivity, motivation, or daily struggles
@@ -69,4 +67,26 @@ def get_ai_memes(request):
     [
         {{"meme_text": "When you finish a task and realize there's more waiting..." }},
         {{"meme_text": "That feeling when you check off a task but forget to save your progress..." }},
-        {{"meme_text": "When the deadline is tomorrow, and
+        {{"meme_text": "When the deadline is tomorrow and your task list keeps growing."}}
+    ]
+    ```
+    """
+
+    try:
+        response = model.generate_content(prompt)
+        ai_text = response.text.strip()
+        json_text = ai_text.split("```")[1].strip()
+        memes = json.loads(json_text)
+    except (IndexError, json.JSONDecodeError):
+        return JsonResponse(
+            {"error": "AI response was not valid JSON"},
+            status=502,
+        )
+
+    if not isinstance(memes, list):
+        return JsonResponse(
+            {"error": "AI response was not a JSON array"},
+            status=502,
+        )
+
+    return JsonResponse({"memes": memes})

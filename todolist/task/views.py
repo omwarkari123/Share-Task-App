@@ -86,7 +86,7 @@ def get_all_task_vectors():
     Retrieve all task vectors from the Task model.
     Returns a dictionary with task_id as key and vector as numpy array.
     """
-   
+
     tasks = Task.objects.filter(~Q(vector=None))  # Get tasks that have vectors
 
     task_vectors = {}
@@ -101,7 +101,7 @@ def get_suggested_users(task, current_user, top_n=5):
     Suggest users based on task similarity using deep embeddings.
     """
     # Get all task embeddings
-    task_vector_dict =get_all_task_vectors()    
+    task_vector_dict =get_all_task_vectors()
 
     if not task_vector_dict:
         return {"users_in_progress": [], "users_completed": []}
@@ -211,7 +211,7 @@ def get_suggested_users(task, current_user, top_n=5):
 #         "users_completed": get_user_tasks(users_completed, "completed"),
 #     }
 #     print("Suggested Users Response:", response)
-#     return response 
+#     return response
 
 
 
@@ -239,7 +239,7 @@ from django.contrib.auth.decorators import login_required
 from .models import Task
 from .forms import TaskForm,TaskDependenciesForm
 
-    
+
 
 from django.utils import timezone
 from django.db.models import Q
@@ -267,12 +267,12 @@ def home(request):
     search_query = request.GET.get('q', None)  # Search query for tasks
     UserInterestGoalForms=UserInterestGoalForm()
 
-    
-   
+
+
     tasks = Task.objects.filter(
         Q(user=request.user) | Q(assigned_to=request.user)
     ).distinct()
-  
+
     # Apply search query filter
     if search_query:
         tasks = tasks.filter(
@@ -1262,18 +1262,11 @@ def add_task_note(request, task_id):
 
 
 
-# from google import genai
+from ai_task_management.provider import GroqModel
 
-
-
-from google import generativeai  # Note the capital 'C' in Client
-
-from dotenv import load_dotenv
 import os
 
-# Load environment variables from .env file
-load_dotenv()
-ai_key = os.environ.get('GEMINI_API_KEY', '').strip()
+ai_key = os.environ.get('GROQ_API_KEY', '').strip()
 
 from chat.models import ChatAIMessage
 
@@ -1297,10 +1290,9 @@ def generate_ai_procedure(request, task_id):
 
         try:
             if not ai_key:
-                raise RuntimeError("GEMINI_API_KEY is not configured")
+                raise RuntimeError("GROQ_API_KEY is not configured")
 
-            generativeai.configure(api_key=ai_key)
-            model = generativeai.GenerativeModel('gemini-2.5-flash')
+            model = GroqModel()
             response = model.generate_content(
                 prompt
             )
@@ -1966,15 +1958,7 @@ def update_permissions(request, team_id, user_id):
 
 
 
-from google import generativeai
-
-
-# Configure Gemini API
-if ai_key:
-    generativeai.configure(api_key=ai_key)
-
-# Initialize the Gemini model
-model = generativeai.GenerativeModel('gemini-2.5-flash')
+model = GroqModel()
 
 
 
@@ -2207,14 +2191,11 @@ def update_team_goals(request):
 
 
 
-import google.generativeai as genai
+from ai_task_management.provider import GroqModel
 
 from .models import Task
 
-# Configure Gemini API
-if ai_key:
-    generativeai.configure(api_key=ai_key)
-model = generativeai.GenerativeModel('gemini-2.5-flash')
+model = GroqModel()
 
 # import requests
 
@@ -2257,7 +2238,7 @@ def get_ai_posts(request):
     tasks = Task.objects.filter(user=user).order_by("-created_at")[:10]
     task_titles = [task.title for task in tasks]
 
-    model = genai.GenerativeModel("gemini-2.5-flash")
+    model = GroqModel()
     prompt = f"""
     User has recently planned or completed these tasks: {task_titles}.
 
@@ -2288,7 +2269,7 @@ def get_ai_posts(request):
 
     try:
         response = model.generate_content(prompt)
-        ai_text = response.candidates[0].content.parts[0].text.strip()
+        ai_text = response.text.strip()
         json_text = ai_text.split("```")[1].strip()
         posts = json.loads(json_text)  # Convert JSON string to Python list
     except (IndexError, json.JSONDecodeError, KeyError):
@@ -2303,8 +2284,6 @@ def get_ai_posts(request):
 #     tasks = Task.objects.filter(user=user).order_by("-created_at")[:10]
 #     task_titles = [task.title for task in tasks]
 
-#     model = genai.GenerativeModel("gemini-1.5-flash")
-    
 #     prompt = f"""
 #     Based on these recent tasks: {task_titles},
 #     generate 20 unique, informative posts that blend:
@@ -2349,7 +2328,7 @@ def get_ai_posts(request):
 #             prompt,
 #             generation_config=generation_config
 #         )
-#         ai_text = response.candidates[0].content.parts[0].text.strip()
+#         ai_text = response.text.strip()
         
 #         # Extract JSON from markdown code block
 #         json_str = ai_text.split("```")[1].strip()
@@ -2390,14 +2369,14 @@ import json
 import random
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
-import google.generativeai as genai
+from ai_task_management.provider import GroqModel
 from .models import Task
 
 
 
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
-import google.generativeai as genai
+from ai_task_management.provider import GroqModel
 
 @login_required
 def get_extended_insight(request):
@@ -2405,7 +2384,7 @@ def get_extended_insight(request):
     if not insight_text:
         return JsonResponse({"error": "Missing insight text"}, status=400)
 
-    model = genai.GenerativeModel("gemini-2.5-flash")
+    model = GroqModel()
     
     # Prompt designed to continue the existing insight naturally
     prompt = f"""
@@ -2438,8 +2417,8 @@ def get_extended_insight(request):
             generation_config=generation_config
         )
 
-        if response and response.candidates and response.candidates[0].content.parts:
-            extension = response.candidates[0].content.parts[0].text.strip()
+        if response and response.text:
+            extension = response.text.strip()
             
             # Create seamless transition
             extended_insight = f"{insight_text}\n\n{extension}"
@@ -2462,7 +2441,6 @@ def get_extended_insight(request):
     })
 
 
-import openai
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 import json
@@ -2492,12 +2470,12 @@ def ai_chat(request):
             {question}
             """
 
-            model = genai.GenerativeModel("gemini-2.5-flash")
+            model = GroqModel()
             response = model.generate_content(prompt)
 
             # Safely extract the response
-            if response and response.candidates and response.candidates[0].content.parts:
-                answer = response.candidates[0].content.parts[0].text.strip()
+            if response and response.text:
+                answer = response.text.strip()
             else:
                 answer = "I couldn't generate a response. Please try again."
 
@@ -2516,7 +2494,7 @@ def ai_chat(request):
 import json
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
-import google.generativeai as genai
+from ai_task_management.provider import GroqModel
 
 @login_required
 def get_ai_memes(request):
@@ -2525,7 +2503,7 @@ def get_ai_memes(request):
     tasks = Task.objects.filter(user=user).order_by("-created_at")[:10]
     task_titles = [task.title for task in tasks]
 
-    model = genai.GenerativeModel("gemini-2.5-flash")
+    model = GroqModel()
     prompt = f"""
     User has recently planned or completed these tasks: {task_titles}.
     
@@ -2545,7 +2523,7 @@ def get_ai_memes(request):
 
     try:
         response = model.generate_content(prompt)
-        ai_text = response.candidates[0].content.parts[0].text.strip()
+        ai_text = response.text.strip()
         print("Raw AI Response:", ai_text)  # Debugging
 
         # Ensure AI returns only JSON (no markdown backticks)
@@ -2578,7 +2556,7 @@ def ai_memes(request):
 import json
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
-import google.generativeai as genai
+from ai_task_management.provider import GroqModel
 
 @login_required
 def get_ai_quotes(request):
@@ -2587,7 +2565,7 @@ def get_ai_quotes(request):
     tasks = Task.objects.filter(user=user).order_by("-created_at")[:10]
     task_titles = [task.title for task in tasks]
 
-    model = genai.GenerativeModel("gemini-2.5-flash")
+    model = GroqModel()
     prompt = f"""
     User has recently planned or completed these tasks: {task_titles}.
     
@@ -2607,7 +2585,7 @@ def get_ai_quotes(request):
 
     try:
         response = model.generate_content(prompt)
-        ai_text = response.candidates[0].content.parts[0].text.strip()
+        ai_text = response.text.strip()
         print("Raw AI Response:", ai_text)  # Debugging
 
         # Ensure AI returns only JSON (no markdown backticks)
@@ -2626,7 +2604,7 @@ def get_ai_quotes(request):
 
 from django.shortcuts import render
 import json
-import google.generativeai as genai
+from ai_task_management.provider import GroqModel
 
 @login_required
 def ai_quotes(request):
@@ -2661,10 +2639,10 @@ def get_schedule(request):
 
 
 from django.shortcuts import render, redirect
-import google.generativeai as genai
+from ai_task_management.provider import GroqModel
 
 
-model = genai.GenerativeModel("gemini-2.5-flash")
+model = GroqModel()
 
 
 def parse_mcqs(text):
@@ -2707,7 +2685,7 @@ Repeat the format for all {question_count} questions.
 """
 
             response = model.generate_content(prompt)
-            text = response.candidates[0].content.parts[0].text.strip()
+            text = response.text.strip()
             questions = parse_mcqs(text)
 
             request.session["quiz"] = questions
@@ -2863,6 +2841,3 @@ def get_active_task(request):
 
     print(f"[DEBUG] No active task found for user {request.user}")
     return JsonResponse({'task': None})
-
-
-

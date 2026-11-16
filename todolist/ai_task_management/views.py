@@ -1,17 +1,9 @@
-import openai
 from chat.models import ChatAIMessage
-from google import generativeai  # Note the capital 'C' in Client
-import os
-
-_gemini_api_key = os.environ.get('GEMINI_API_KEY', '').strip()
-if _gemini_api_key:
-    generativeai.configure(api_key=_gemini_api_key)
+from ai_task_management.provider import GroqModel
 
 
-def _gemini_model(model_name='gemini-2.5-flash'):
-    if not _gemini_api_key:
-        raise RuntimeError('GEMINI_API_KEY is not configured')
-    return generativeai.GenerativeModel(model_name)
+def _groq_model():
+    return GroqModel()
 
 def generate_ai_response(task_id, user_message):
     # Fetch recent chat history for context (limit to last N messages if needed)
@@ -22,7 +14,7 @@ def generate_ai_response(task_id, user_message):
     conversation = [
         {"role": "system", "content": "You are an AI assistant."}
     ]
-    
+
     for message in chat_history:
         role = "user" if message.sender == "User" else "assistant"
         conversation.append({"role": role, "content": message.message})
@@ -32,7 +24,7 @@ def generate_ai_response(task_id, user_message):
 
     prompt = f"Provide a step-by-step procedure to accomplish the task '{conversation}"
 
-    response = _gemini_model().generate_content(
+    response = _groq_model().generate_content(
         prompt
     )
 
@@ -40,13 +32,13 @@ def generate_ai_response(task_id, user_message):
     ai_response = (response.text or "").strip()
     if not ai_response:
         ai_response = "I could not generate AI output right now. Please try again shortly."
-    
+
 
     return ai_response
 
 
 
-    
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.csrf import csrf_exempt
 from task.models import Task
@@ -68,7 +60,7 @@ def ai_taskmanagement_view(request, task_id):
     if request.method == 'POST':
         user_message = request.POST.get('user_message')
         print(user_message)
-        
+
         # Save user message to database
         if user_message:
             ChatAIMessage.objects.create(task_id=task_id, sender="User", message=user_message)
@@ -85,7 +77,7 @@ def ai_taskmanagement_view(request, task_id):
         print(message)
 
 
-   
+
 
     # Render the template and pass the notes as well
     return render(request, 'ai_task_management.html', {
@@ -147,7 +139,6 @@ def chat_ai_view(request, task_id):
 
 
 
-import google.generativeai as genai
 from django.conf import settings
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
@@ -160,12 +151,7 @@ from django.views.decorators.http import require_http_methods
 import hashlib
 import time
 
-import google.generativeai as genai
 from .models import AIGenerationJob, AIGenerationLog
-
-if _gemini_api_key:
-    genai.configure(api_key=_gemini_api_key)
-
 
 def _ai_flags():
     return getattr(settings, "AI_FEATURE_FLAGS", {})
@@ -253,7 +239,7 @@ def _score_subtask_quality(items):
 
 
 def _generate_with_retry(prompt, retries=2):
-    model = genai.GenerativeModel('gemini-2.5-flash')
+    model = GroqModel()
     last_exc = None
     for attempt in range(retries + 1):
         try:
@@ -394,14 +380,14 @@ def ai_subtask_suggestions(request, task_id):
 
     if not created_subtasks:
         created_subtasks = list(task.subtasks.order_by("-id")[:5])
-    
+
     response_data = [{
         "id": subtask.id,
         "title": subtask.title
     } for subtask in created_subtasks]
 
     return JsonResponse({
-        "success": True, 
+        "success": True,
         "subtasks": response_data,
         "message": f"Prepared {len(created_subtasks)} subtask suggestions for your task!",
         "quality_check": "Each subtask designed to maintain interest",
@@ -565,7 +551,7 @@ def ai_study_plan(request, task_id):
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
-from task.models import Task,  SubTask 
+from task.models import Task,  SubTask
 from .models import Microtask
 from django.views.decorators.http import require_http_methods
 import json
@@ -615,21 +601,16 @@ def update_microtask(request, microtask_id):
 from chat.models import ChatAIMessage
 from .models import Microtask
 from task.models import Task, SubTask
-from google import generativeai
 from django.http import JsonResponse
 
-from google import generativeai
 from django.http import JsonResponse
 from .models import Task, Microtask  # Ensure these are imported
-from google import generativeai
 from django.http import JsonResponse
 from .models import Task, Microtask  # Ensure these are imported
 
 
 from django.http import JsonResponse
 from .models import Task, SubTask, Microtask
-import google.generativeai as generativeai
-
 def generate_microtasks_for_each_subtask(request, subtask_id):
     """
     Generate entertaining microtasks for each subtask of a given task using AI
@@ -648,7 +629,7 @@ def generate_microtasks_for_each_subtask(request, subtask_id):
 
         generated_titles = []
         try:
-            response = _gemini_model().generate_content(prompt)
+            response = _groq_model().generate_content(prompt)
             raw_text = (getattr(response, 'text', '') or '').strip()
             parsed_titles = [
                 re.sub(r"^\s*(\d+[.)]|[-•*])\s*", "", line).strip()
@@ -723,8 +704,6 @@ from django.http import JsonResponse
 
 from django.http import JsonResponse
 from .models import Microtask  # Adjust if your model import path differs
-import google.generativeai as generativeai
-
 def get_microtask_instructions(request, microtask_id):
     try:
         microtask = Microtask.objects.select_related('subtask', 'task').get(id=microtask_id)
@@ -741,7 +720,7 @@ def get_microtask_instructions(request, microtask_id):
         Each step should be practical and actionable. Do not return anything other than the steps.
         """
 
-        response = _gemini_model().generate_content(prompt)
+        response = _groq_model().generate_content(prompt)
         raw_text = response.text.strip()
 
         instructions = [
@@ -760,4 +739,3 @@ def get_microtask_instructions(request, microtask_id):
         return JsonResponse({
             'error': str(e)
         }, status=500)
-

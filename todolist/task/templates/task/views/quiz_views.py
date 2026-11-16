@@ -1,8 +1,8 @@
 from django.shortcuts import render
-import google.generativeai as genai
+from ai_task_management.provider import GroqModel
 import re
 
-model = genai.GenerativeModel("gemini-2.5-flash")
+model = GroqModel()
 
 def parse_mcqs(text):
     import re
@@ -33,10 +33,10 @@ Use this exact format:
 
 **1. Your question here**
 
-a) Option A  
-b) Option B  
-c) Option C  
-d) Option D  
+a) Option A
+b) Option B
+c) Option C
+d) Option D
 
 **Correct Answer: b)**
 
@@ -44,7 +44,7 @@ Repeat the format for all {question_count} questions.
 """
 
             response = model.generate_content(prompt)
-            text = response.candidates[0].content.parts[0].text.strip()
+            text = response.text.strip()
             questions = parse_mcqs(text)
 
             request.session["quiz"] = questions

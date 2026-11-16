@@ -45,15 +45,6 @@ local_settings.py
 db.sqlite3
 db.sqlite3-journal
 
-# Terraform
-.terraform/
-terraform.tfstate
-terraform.tfstate.backup
-terraform.tfvars
-.terraform.lock.hcl
-plan.out
-tfplan
-
 # AWS
 .aws/
 credentials
@@ -76,13 +67,6 @@ config
 .Trashes
 ehthumbs.db
 Thumbs.db
-
-# Jenkins
-jenkins.log
-jenkins-config.log
-
-# Docker
-.dockerignore
 
 # Node.js (if any)
 node_modules/
