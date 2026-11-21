@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: share-task-app
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: >-
+      sh -c "python manage.py migrate &&
+      daphne -b 0.0.0.0 -p $PORT todolist.asgi:application"
+    healthCheckPath: /health/ready/
+    envVars:
+      - key: DEBUG
+        value: "false"
+      - key: USE_SQLITE
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: ALLOWED_HOSTS
+        value: share-task-app.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://share-task-app.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://share-task-app.onrender.com

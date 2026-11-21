@@ -27,11 +27,11 @@ RUN pip install --no-cache-dir --upgrade pip \
 # 8. Copy Django application source code
 COPY todolist/ /app/
 
-# 9. Create a directory for collected static files
-RUN mkdir -p /app/staticfiles
+# 9. Collect static files for WhiteNoise
+RUN python manage.py collectstatic --noinput
 
 # 10. Expose the application port
 EXPOSE 8000
 
 # 11. Start Django using the ASGI server
-CMD ["daphne", "-b", "0.0.0.0", "-p", "8000", "todolist.asgi:application"]
+CMD ["sh", "-c", "daphne -b 0.0.0.0 -p ${PORT:-8000} todolist.asgi:application"]

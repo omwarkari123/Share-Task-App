@@ -91,3 +91,4 @@ aws-credentials.ini
 .env
 *.tfvars
 aws-credentials.ini
+k8s/secret.yaml

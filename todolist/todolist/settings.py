@@ -34,7 +34,11 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('ALLOWED_HOSTS', '*').split(',')
+    if host.strip()
+]
 CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', 'https://share-task.onrender.com,http://127.0.0.1:8000').split(',')
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
@@ -74,30 +78,15 @@ INSTALLED_APPS = [
 ]
 # import cloudinary
 
-# CLOUDINARY_STORAGE = {
-#     'CLOUD_NAME': 'ddw1upvx3',
-#     'API_KEY': '935838691454949',
-#     'API_SECRET': '2ZR0CSz_KyiZUN96SEmtB9Zwp7U',
-# }
-
-
-
-# cloudinary.config( 
-#   cloud_name = 'ddw1upvx3', 
-#   api_key = '935838691454949', 
-#   api_secret = '2ZR0CSz_KyiZUN96SEmtB9Zwp7U'
-# )
-
-# DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
 
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'shantanuchavhan10@gmail.com'  # Your Gmail address
-EMAIL_HOST_PASSWORD = 'vxok egyw fmcc twpr'  # Your Gmail app password or normal password
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'true').lower() == 'true'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 
 
 ASGI_APPLICATION = "todolist.asgi.application"
@@ -150,8 +139,8 @@ SOCIALACCOUNT_PROVIDERS = {
             'access_type': 'online',
         },
         'APP': {
-            'client_id': '352172698608-fe87fbsq3io2e3rgjnhh99bn8puu1i5r.apps.googleusercontent.com',
-            'secret': 'YGOCSPX-k1oju3GHCJ4ftCI4vj0Lmo3Va3VN',
+            'client_id': os.environ.get('GOOGLE_CLIENT_ID', ''),
+            'secret': os.environ.get('GOOGLE_CLIENT_SECRET', ''),
             'key': ''
         }
     }
@@ -199,9 +188,12 @@ MIDDLEWARE = [
     'allauth.account.middleware.AccountMiddleware',
 ]
 CORS_ALLOWED_ORIGINS = [
-    "https://share-task.onrender.com",
-    'https://share-task-9r0e.onrender.com',
-    'http://127.0.0.1:8000'
+    origin.strip()
+    for origin in os.environ.get(
+        'CORS_ALLOWED_ORIGINS',
+        'https://share-task.onrender.com,https://share-task-9r0e.onrender.com,http://127.0.0.1:8000',
+    ).split(',')
+    if origin.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
 
@@ -231,9 +223,31 @@ WSGI_APPLICATION = 'todolist.wsgi.application'
 
 import os
 
-# Allow easy local development with SQLite by default.
-# Set USE_SQLITE=0 in the environment to use Postgres settings below.
-if os.environ.get('USE_SQLITE', '1') == '1':
+# Prefer a provider-supplied PostgreSQL URL (for example, Neon). SQLite remains the default for local development.
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+if DATABASE_URL:
+    from urllib.parse import parse_qs, unquote, urlparse
+
+    parsed_database_url = urlparse(DATABASE_URL)
+    if parsed_database_url.scheme not in ('postgres', 'postgresql'):
+        raise ValueError('DATABASE_URL must use the postgres or postgresql scheme')
+    database_options = {
+        key: values[-1]
+        for key, values in parse_qs(parsed_database_url.query).items()
+    }
+    database_options.setdefault('sslmode', 'require')
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': unquote(parsed_database_url.path.lstrip('/')),
+            'USER': unquote(parsed_database_url.username or ''),
+            'PASSWORD': unquote(parsed_database_url.password or ''),
+            'HOST': parsed_database_url.hostname or '',
+            'PORT': str(parsed_database_url.port or 5432),
+            'OPTIONS': database_options,
+        }
+    }
+elif os.environ.get('USE_SQLITE', '1') == '1':
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -241,37 +255,25 @@ if os.environ.get('USE_SQLITE', '1') == '1':
         }
     }
 else:
-   DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.environ.get('POSTGRES_DB', 'defaultdb'),
-        'USER': os.environ.get('POSTGRES_USER', 'avnadmin'),
-        'PASSWORD': os.environ.get('POSTGRES_PASSWORD'),
-        'HOST': os.environ.get('POSTGRES_HOST', 'pg-23e5a587-shantanuchavhan002-568b.k.aivencloud.com'),
-        'PORT': os.environ.get('POSTGRES_PORT', '11560'),
-        'OPTIONS': {'sslmode': 'require'} if os.environ.get('POSTGRES_SSL', '1') == '1' else {},
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('POSTGRES_DB', 'defaultdb'),
+            'USER': os.environ.get('POSTGRES_USER', ''),
+            'PASSWORD': os.environ.get('POSTGRES_PASSWORD', ''),
+            'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
+            'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+            'OPTIONS': {'sslmode': 'require'} if os.environ.get('POSTGRES_SSL', '1') == '1' else {},
+        }
     }
-}
 
 
-
-
-BASE_URL='https://share-task.onrender.com'
+BASE_URL = os.environ.get('BASE_URL', 'https://share-task.onrender.com')
 
 # AI provider credentials (never hardcode API keys in source files)
 GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '').strip()
 GROQ_MODEL = os.environ.get('GROQ_MODEL', 'llama-3.3-70b-versatile').strip()
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.postgresql',
-#         'NAME': 'share_task',
-#         'USER': 'share_task_user',
-#         'PASSWORD': 'hZrrRKws2LV2pDSvgOMgfnfZRCFrdAQQ',
-#         'HOST': 'dpg-cud6k0in91rc73epr120-a',  # or your server IP
-#         'PORT': '5432',       # default PostgreSQL port
-#     }
-# }
 
 
 USE_TZ = False
@@ -399,9 +401,9 @@ SIMPLE_JWT = {
 }
 
 
-PAYPAL_MODE="sandbox"
-PAYPAL_CLIENT_ID="AcXonSAOFg31vhUoYrzu-chZ29YHqAXKxJA971kPSLRMrpVxJdiie97p2PACVLj24deek5WjuGTl20yR"
-PAYPAL_CLIENT_SECRET="EMkEBl8Gc21xA4cuXHGKyxWz8HNaZq4MGuVjH2bZm1EF1QfI3rKhNcFXrYrnpqj3-kQX4RQcmWKhlPkZ"
+PAYPAL_MODE = os.environ.get('PAYPAL_MODE', 'sandbox')
+PAYPAL_CLIENT_ID = os.environ.get('PAYPAL_CLIENT_ID', '')
+PAYPAL_CLIENT_SECRET = os.environ.get('PAYPAL_CLIENT_SECRET', '')
 
 
 # Use the CustomUser model as the default user model

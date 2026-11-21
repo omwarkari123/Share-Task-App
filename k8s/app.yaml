@@ -1,0 +1,117 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: share-task-config
+data:
+  DEBUG: "false"
+  USE_SQLITE: "0"
+  ENVIRONMENT: production
+  REDIS_URL: redis://redis:6379/0
+  ALLOWED_HOSTS: "*"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 3
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  selector:
+    app: redis
+  ports:
+    - port: 6379
+      targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: share-task-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: share-task-app
+  template:
+    metadata:
+      labels:
+        app: share-task-app
+    spec:
+      initContainers:
+        - name: migrate
+          image: share-task-app:latest
+          imagePullPolicy: Never
+          command: ["python", "manage.py", "migrate", "--noinput"]
+          envFrom:
+            - configMapRef:
+                name: share-task-config
+            - secretRef:
+                name: share-task-secrets
+      containers:
+        - name: web
+          image: share-task-app:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PORT
+              value: "8000"
+          envFrom:
+            - configMapRef:
+                name: share-task-config
+            - secretRef:
+                name: share-task-secrets
+          readinessProbe:
+            httpGet:
+              path: /health/ready/
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live/
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: share-task-app
+spec:
+  type: NodePort
+  selector:
+    app: share-task-app
+  ports:
+    - port: 8000
+      targetPort: 8000
+      nodePort: 30080
