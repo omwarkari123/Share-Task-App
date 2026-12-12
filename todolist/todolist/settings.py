@@ -236,17 +236,21 @@ if DATABASE_URL:
         for key, values in parse_qs(parsed_database_url.query).items()
     }
     database_options.setdefault('sslmode', 'require')
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': unquote(parsed_database_url.path.lstrip('/')),
-            'USER': unquote(parsed_database_url.username or ''),
-            'PASSWORD': unquote(parsed_database_url.password or ''),
-            'HOST': parsed_database_url.hostname or '',
-            'PORT': str(parsed_database_url.port or 5432),
-            'OPTIONS': database_options,
-        }
+    import os
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.environ.get("MYSQL_DATABASE", "share_task"),
+        "USER": os.environ.get("MYSQL_USER", "share_task"),
+        "PASSWORD": os.environ.get("MYSQL_PASSWORD"),
+        "HOST": os.environ.get("MYSQL_HOST", "db"),
+        "PORT": os.environ.get("MYSQL_PORT", "3306"),
+        "OPTIONS": {
+            "charset": "utf8mb4",
+        },
     }
+}
 elif os.environ.get('USE_SQLITE', '1') == '1':
     DATABASES = {
         'default': {
