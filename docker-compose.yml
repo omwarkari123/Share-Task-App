@@ -1,10 +1,15 @@
-
+yaml
 services:
   web:
     build:
       context: .
       dockerfile: Dockerfile
+
+    container_name: share_task_web
+    restart: unless-stopped
+
     environment:
+      # Django configuration
       DEBUG: "false"
       SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
@@ -13,25 +18,29 @@ services:
 
       USE_SQLITE: "0"
 
-      # MySQL configuration
+      # Local MySQL configuration (Windows)
       MYSQL_DATABASE: ${MYSQL_DATABASE:-share_task}
       MYSQL_USER: ${MYSQL_USER:-share_task}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
-      MYSQL_HOST: db
+      MYSQL_HOST: host.docker.internal
       MYSQL_PORT: "3306"
 
       # Redis configuration
       REDIS_URL: redis://redis:6379/0
 
+      # Groq API
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+
+      # Google authentication
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
 
+      # PayPal
       PAYPAL_MODE: ${PAYPAL_MODE:-sandbox}
       PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
       PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET:-}
 
+      # Email
       EMAIL_HOST: ${EMAIL_HOST:-smtp.gmail.com}
       EMAIL_PORT: ${EMAIL_PORT:-587}
       EMAIL_USE_TLS: ${EMAIL_USE_TLS:-true}
@@ -47,40 +56,16 @@ services:
       - "8000:8000"
 
     depends_on:
-      db:
-        condition: service_healthy
       redis:
         condition: service_healthy
 
-  db:
-    image: mysql:8.4
-
-    environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-share_task}
-      MYSQL_USER: ${MYSQL_USER:-share_task}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
-
-    volumes:
-      - mysql_data:/var/lib/mysql
-
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - mysqladmin ping -h localhost -u root -p"$${MYSQL_ROOT_PASSWORD}" --silent
-      interval: 5s
-      timeout: 5s
-      retries: 20
-      start_period: 30s
-
   redis:
     image: redis:7-alpine
+    container_name: share_task_redis
+    restart: unless-stopped
 
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
-
-volumes:
-  mysql_data:
