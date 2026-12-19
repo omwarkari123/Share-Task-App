@@ -218,58 +218,90 @@ TEMPLATES = [
 WSGI_APPLICATION = 'todolist.wsgi.application'
 
 
-# Database
-# https://docs.djangoproject.com/en/5.1/ref/settings/#databases
+# ============================================================================
+# Database Configuration
+# Supports:
+#   - SQLite for local development (DB_ENGINE=sqlite)
+#   - MySQL for Docker (DB_ENGINE=mysql)
+#   - PostgreSQL via DATABASE_URL or DB_ENGINE=postgres
+# ============================================================================
 
-import os
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+DB_ENGINE = os.environ.get("DB_ENGINE", "sqlite").strip().lower()
 
-# Prefer a provider-supplied PostgreSQL URL (for example, Neon). SQLite remains the default for local development.
-DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
 if DATABASE_URL:
     from urllib.parse import parse_qs, unquote, urlparse
 
     parsed_database_url = urlparse(DATABASE_URL)
-    if parsed_database_url.scheme not in ('postgres', 'postgresql'):
-        raise ValueError('DATABASE_URL must use the postgres or postgresql scheme')
+
+    if parsed_database_url.scheme not in ("postgres", "postgresql"):
+        raise ValueError("DATABASE_URL must use postgres or postgresql")
+
     database_options = {
         key: values[-1]
         for key, values in parse_qs(parsed_database_url.query).items()
     }
-    database_options.setdefault('sslmode', 'require')
-    import os
+    database_options.setdefault("sslmode", "require")
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": os.environ.get("MYSQL_DATABASE", "share_task"),
-        "USER": os.environ.get("MYSQL_USER", "share_task"),
-        "PASSWORD": os.environ.get("MYSQL_PASSWORD"),
-        "HOST": os.environ.get("MYSQL_HOST", "db"),
-        "PORT": os.environ.get("MYSQL_PORT", "3306"),
-        "OPTIONS": {
-            "charset": "utf8mb4",
-        },
-    }
-}
-elif os.environ.get('USE_SQLITE', '1') == '1':
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(parsed_database_url.path.lstrip("/")),
+            "USER": unquote(parsed_database_url.username or ""),
+            "PASSWORD": unquote(parsed_database_url.password or ""),
+            "HOST": parsed_database_url.hostname or "",
+            "PORT": str(parsed_database_url.port or 5432),
+            "OPTIONS": database_options,
         }
     }
+
+elif DB_ENGINE == "mysql":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "NAME": os.environ.get("MYSQL_DATABASE", "share_task"),
+            "USER": os.environ.get("MYSQL_USER", "share_task"),
+            "PASSWORD": os.environ.get("MYSQL_PASSWORD", ""),
+            # Set MYSQL_HOST to the MySQL Compose service name, e.g. "mysql".
+            "HOST": os.environ.get("MYSQL_HOST", "db"),
+            "PORT": os.environ.get("MYSQL_PORT", "3306"),
+            "OPTIONS": {
+                "charset": "utf8mb4",
+            },
+            "CONN_MAX_AGE": 60,
+        }
+    }
+
+elif DB_ENGINE == "sqlite":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+
+elif DB_ENGINE == "postgres":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("POSTGRES_DB", "defaultdb"),
+            "USER": os.environ.get("POSTGRES_USER", ""),
+            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
+            "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
+            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            "OPTIONS": (
+                {"sslmode": "require"}
+                if os.environ.get("POSTGRES_SSL", "1") == "1"
+                else {}
+            ),
+        }
+    }
+
 else:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('POSTGRES_DB', 'defaultdb'),
-            'USER': os.environ.get('POSTGRES_USER', ''),
-            'PASSWORD': os.environ.get('POSTGRES_PASSWORD', ''),
-            'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
-            'PORT': os.environ.get('POSTGRES_PORT', '5432'),
-            'OPTIONS': {'sslmode': 'require'} if os.environ.get('POSTGRES_SSL', '1') == '1' else {},
-        }
-    }
+    raise ValueError(
+        f"Unsupported DB_ENGINE: {DB_ENGINE}. "
+        "Use sqlite, mysql, or postgres."
+    )
 
 
 BASE_URL = os.environ.get('BASE_URL', 'https://share-task.onrender.com')
