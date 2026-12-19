@@ -14,11 +14,13 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     default-libmysqlclient-dev \
+    libcairo2-dev \
     pkg-config \
     curl \
     unzip \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+
 
 # Copy requirements
 COPY todolist/requirements.txt /app/requirements.txt
