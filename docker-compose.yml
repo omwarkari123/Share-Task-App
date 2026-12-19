@@ -1,10 +1,12 @@
-
 services:
   # Django application
   web:
     build:
       context: .
       dockerfile: Dockerfile
+      network: host
+      entitlements:
+        - network.host
 
     container_name: share_task_web
     restart: unless-stopped
