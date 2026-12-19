@@ -16,3 +16,4 @@ numpy==1.26.4
 nltk==3.9.0
 gunicorn==21.2.0
 channels-redis==4.2.1
+mysqlclient>=2.2,<3.0
