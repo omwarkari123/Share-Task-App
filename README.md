@@ -60,9 +60,9 @@ split the UI and backend.
 
 ## Minikube
 
-The manifests in [`k8s/app.yaml`](./k8s/app.yaml) run the app and Redis locally
-in Minikube and connect to PostgreSQL using `DATABASE_URL` (for example, Neon).
-Build and load the image, then create a local secret from the example:
+The manifests in [`k8s/app.yaml`](./k8s/app.yaml) run the app, PostgreSQL, and
+Redis inside Minikube. PostgreSQL data is stored in a persistent volume claim.
+Build and load the app image, then create a local secret:
 
 ```powershell
 minikube start
@@ -71,8 +71,9 @@ minikube image load share-task-app:latest
 Copy-Item k8s\secret.example.yaml k8s\secret.yaml
 ```
 
-Edit `k8s\secret.yaml` with a random `SECRET_KEY` and the Neon connection URL.
-Do not commit that file. Apply the resources and wait for the deployment:
+Edit `k8s\secret.yaml` with a unique random `SECRET_KEY` and a strong
+`POSTGRES_PASSWORD`. Do not commit that file. Apply the resources and wait for
+the app to become available:
 
 ```powershell
 kubectl apply -f k8s\secret.yaml
@@ -81,8 +82,8 @@ kubectl rollout status deployment/share-task-app
 minikube service share-task-app --url
 ```
 
-The app is exposed through a Minikube NodePort; the `--url` command prints the
-local URL to open.
+Open the URL printed by the last command. If the app does not start, inspect
+its logs with `kubectl logs deployment/share-task-app -c web`.
 
 ## Jenkins
 
