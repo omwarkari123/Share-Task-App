@@ -195,7 +195,7 @@ spec:
               done
 
         - name: migrate
-          image: share-task-app:latest
+          image: sharetask-web:v1
           imagePullPolicy: IfNotPresent
           command: ["python", "manage.py", "migrate", "--noinput"]
           envFrom:
@@ -206,7 +206,7 @@ spec:
 
       containers:
         - name: web
-          image: share-task-app:latest
+          image: sharetask-web:v1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
