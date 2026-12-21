@@ -6,10 +6,10 @@ metadata:
 data:
   DEBUG: "false"
   DB_ENGINE: mysql
-  DB_NAME: share_task
-  DB_USER: share_task
-  DB_HOST: mysql
-  DB_PORT: "3306"
+  MYSQL_DATABASE: share_task
+  MYSQL_USER: share_task
+  MYSQL_HOST: mysql
+  MYSQL_PORT: "3306"
   REDIS_URL: redis://redis:6379/0
   ALLOWED_HOSTS: "*"
 
@@ -55,12 +55,12 @@ spec:
               valueFrom:
                 configMapKeyRef:
                   name: share-task-config
-                  key: DB_NAME
+                  key: MYSQL_DATABASE
             - name: MYSQL_USER
               valueFrom:
                 configMapKeyRef:
                   name: share-task-config
-                  key: DB_USER
+                  key: MYSQL_USER
             - name: MYSQL_PASSWORD
               valueFrom:
                 secretKeyRef:

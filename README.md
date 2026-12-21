@@ -60,8 +60,8 @@ split the UI and backend.
 
 ## Minikube
 
-The manifests in [`k8s/app.yaml`](./k8s/app.yaml) run the app, PostgreSQL, and
-Redis inside Minikube. PostgreSQL data is stored in a persistent volume claim.
+The manifests in [`k8s/`](./k8s) run the app, MySQL, and Redis inside Minikube.
+MySQL data is stored in a persistent volume claim.
 Build and load the app image, then create a local secret:
 
 ```powershell
@@ -71,13 +71,15 @@ minikube image load share-task-app:latest
 Copy-Item k8s\secret.example.yaml k8s\secret.yaml
 ```
 
-Edit `k8s\secret.yaml` with a unique random `SECRET_KEY` and a strong
-`POSTGRES_PASSWORD`. Do not commit that file. Apply the resources and wait for
+Edit `k8s\secret.yaml` with a unique random `SECRET_KEY` and strong
+`MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD` values. Do not commit that file. Apply the resources and wait for
 the app to become available:
 
 ```powershell
 kubectl apply -f k8s\secret.yaml
-kubectl apply -f k8s\app.yaml
+kubectl apply -f k8s\configmap.yaml
+kubectl apply -f k8s\deployment.yaml
+kubectl apply -f k8s\service.yaml
 kubectl rollout status deployment/share-task-app
 minikube service share-task-app --url
 ```
