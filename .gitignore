@@ -94,3 +94,4 @@ aws-credentials.ini
 aws-credentials.ini
 k8s/secret.yaml
 k8s/secret.example.yaml
+.env
